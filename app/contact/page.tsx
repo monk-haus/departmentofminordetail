@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { CopyEmail } from "@/components/CopyEmail";
+import { Page } from "@/components/Page";
+import { contact, settings } from "../content";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: `${contact.title} ${settings.email}`,
+};
+
+export default function ContactPage() {
+  return (
+    <Page>
+      <section className="intro">
+        <h1 className="intro-title">{contact.title}</h1>
+        <a href={`mailto:${settings.email}`} className="contact-email">
+          {settings.email}
+        </a>
+        <CopyEmail email={settings.email} />
+      </section>
+      {contact.sections.length > 0 && (
+        <section className="section" aria-label="How to start">
+          <div className="row contact-row">
+            {contact.sections.map((section) => (
+              <div key={section.heading} className="contact-item">
+                <h2>{section.heading}</h2>
+                <p>{section.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </Page>
+  );
+}

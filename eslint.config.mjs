@@ -5,14 +5,14 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  {
+    rules: { "@next/next/no-img-element": "off" },
+  },
+  {
+    files: ["hooks/useMountEffect.ts"],
+    rules: { "react-hooks/exhaustive-deps": "off" },
+  },
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "studio/dist/**", "studio/.sanity/**", "studio/node_modules/**"]),
 ]);
 
 export default eslintConfig;
