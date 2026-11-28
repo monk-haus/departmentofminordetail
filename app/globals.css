@@ -548,6 +548,10 @@ main {
   }
 }
 
+.services-all {
+  display: none;
+}
+
 .services {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1134,17 +1138,25 @@ main {
   }
 
   .services {
-    grid-template-columns: 1fr;
+    display: none;
   }
 
-  .services-list,
-  .services-text {
-    grid-column: 1;
+  .services-all {
+    display: grid;
+    gap: 28px;
+    padding: 0 var(--gutter);
   }
 
-  .services-text {
-    position: static;
-    margin-top: 24px;
+  .services-name {
+    font-size: clamp(2.25rem, 9vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.02;
+  }
+
+  .services-line {
+    max-width: 26em;
+    margin-top: 8px;
+    color: var(--quiet);
   }
 
   .work-grid {
