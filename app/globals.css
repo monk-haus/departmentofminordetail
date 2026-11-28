@@ -17,6 +17,10 @@
   --header: 56px;
   --space: clamp(120px, 14vw, 240px);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   color-scheme: light;
 }
 
@@ -100,8 +104,10 @@ a {
   transition: text-decoration-color 200ms ease-out;
 }
 
-a:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 :focus-visible {
@@ -141,8 +147,10 @@ main {
   transition: translate 300ms var(--ease-out);
 }
 
-a:hover .arrow {
-  translate: 2px -2px;
+@media (hover: hover) and (pointer: fine) {
+  a:hover .arrow {
+    translate: 2px -2px;
+  }
 }
 
 .lined {
@@ -212,8 +220,10 @@ a:hover .arrow {
   transition: rotate 700ms var(--ease-out);
 }
 
-.brand:hover .brand-mark {
-  rotate: 90deg;
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover .brand-mark {
+    rotate: 90deg;
+  }
 }
 
 .header-nav {
@@ -285,11 +295,18 @@ a:hover .arrow {
   transition-delay: calc(150ms + var(--i) * 60ms);
 }
 
-.menu-link[aria-current],
-.menu-link:hover {
+.menu-link[aria-current] {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.12em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+  }
 }
 
 .menu-work {
@@ -332,9 +349,11 @@ a:hover .arrow {
   text-decoration: none;
 }
 
-.menu-project:hover > span:first-child {
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+@media (hover: hover) and (pointer: fine) {
+  .menu-project:hover > span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
 }
 
 .menu-foot {
@@ -481,9 +500,11 @@ a:hover .arrow {
   color: var(--quiet);
 }
 
-.card:hover .card-name {
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card-name {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
 }
 
 .reel {
@@ -630,9 +651,14 @@ a:hover .arrow {
   transition: opacity 200ms ease-out;
 }
 
-.media:hover .media-toggle,
 .media-toggle:focus-visible {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .media:hover .media-toggle {
+    opacity: 1;
+  }
 }
 
 .work-grid {
@@ -723,9 +749,11 @@ a:hover .arrow {
   text-underline-offset: 0.14em;
 }
 
-.contact-email:hover,
-.footer-email:hover {
-  text-decoration-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .contact-email:hover,
+  .footer-email:hover {
+    text-decoration-color: transparent;
+  }
 }
 
 .copy-email {
@@ -849,8 +877,10 @@ a:hover .arrow {
   text-underline-offset: 0.22em;
 }
 
-.playground-group button:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .playground-group button:hover {
+    color: var(--ink);
+  }
 }
 
 .playground-tidy {
@@ -910,9 +940,14 @@ a:hover .arrow {
   animation: lost-bob 2.4s ease-in-out infinite;
 }
 
-.lost-piece:hover .lost-piece-square,
 .lost-piece:focus-visible .lost-piece-square {
   scale: 1.4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lost-piece:hover .lost-piece-square {
+    scale: 1.4;
+  }
 }
 
 .lost-piece[data-dragging] {
@@ -1198,5 +1233,80 @@ a:hover .arrow {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+body {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+a,
+button,
+summary {
+  touch-action: manipulation;
+}
+
+button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+a,
+button {
+  transition-property: text-decoration-color, opacity, color;
+  transition-duration: 200ms, 120ms, 200ms;
+  transition-timing-function: ease-out;
+}
+
+a:active,
+button:active {
+  opacity: 0.55;
+}
+
+.header {
+  height: calc(var(--header) + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: calc(var(--gutter) + var(--safe-left));
+  padding-right: calc(var(--gutter) + var(--safe-right));
+}
+
+.menu {
+  padding-top: calc(var(--header) + 32px + var(--safe-top));
+  padding-left: calc(var(--gutter) + var(--safe-left));
+  padding-right: calc(var(--gutter) + var(--safe-right));
+  padding-bottom: calc(24px + var(--safe-bottom));
+  overscroll-behavior: contain;
+}
+
+.playground-controls {
+  padding-bottom: calc(20px + var(--safe-bottom));
+}
+
+.media[data-paused] .media-toggle {
+  opacity: 1;
+}
+
+.media video {
+  cursor: pointer;
+}
+
+.for-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .for-touch {
+    display: inline;
+  }
+
+  .for-mouse {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .playground-field input {
+    font-size: 16px;
   }
 }

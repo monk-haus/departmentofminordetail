@@ -49,7 +49,7 @@ export function AutoVideo({ src, poster, label, width, height, className }: Prop
   };
 
   return (
-    <div className={className ? `media ${className}` : "media"}>
+    <div className={className ? `media ${className}` : "media"} data-paused={paused ? "" : undefined}>
       <video
         ref={attach}
         src={src}
@@ -61,6 +61,7 @@ export function AutoVideo({ src, poster, label, width, height, className }: Prop
         playsInline
         preload="none"
         aria-label={label}
+        onClick={toggle}
       />
       <button type="button" className="media-toggle" onClick={toggle}>
         {paused ? "Play" : "Pause"}

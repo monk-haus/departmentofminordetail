@@ -27,10 +27,12 @@ export function WorkCard({ project, live = false, focus = false, linked = true }
   };
 
   const watch = (element: HTMLElement | null) => {
-    if (!element || (!live && !focus)) return;
+    if (!element) return;
+    const followsScroll = focus || window.matchMedia("(hover: none)").matches;
+    if (!live && !followsScroll) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        centred.current = focus ? entry.isIntersecting : false;
+        centred.current = followsScroll ? entry.isIntersecting : false;
         if (live) {
           if (entry.isIntersecting) sync();
           else video.current?.pause();
@@ -38,13 +40,14 @@ export function WorkCard({ project, live = false, focus = false, linked = true }
         }
         sync();
       },
-      focus ? { rootMargin: "-42% 0px -42% 0px" } : undefined,
+      followsScroll && !live ? { rootMargin: "-42% 0px -42% 0px" } : undefined,
     );
     observer.observe(element);
     return () => observer.disconnect();
   };
 
   const enter = () => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     hovered.current = true;
     sync();
   };
