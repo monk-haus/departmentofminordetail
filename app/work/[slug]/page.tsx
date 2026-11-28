@@ -63,7 +63,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               <dt>Live site</dt>
               <dd>
                 <a href={project.url} target="_blank" rel="noopener">
-                  {project.domain} <Arrow />
+                  {project.domain}<Arrow />
                 </a>
               </dd>
             </div>
@@ -131,7 +131,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
             <p className="cell" />
             <p className="cell" />
             <Link href="/work" className="cell cell-end">
-              All work <Arrow />
+              All work<Arrow />
             </Link>
           </div>
           <div className="next-card">

@@ -10,6 +10,7 @@ export const organization = {
   email: `mailto:${settings.email}`,
   description: settings.description,
   logo: `${siteUrl}/icon.svg`,
+  sameAs: settings.instagram ? [settings.instagram] : undefined,
   image: `${siteUrl}/og.png`,
   slogan: "We look after the details.",
   knowsAbout: settings.services.map((service) => service.name),

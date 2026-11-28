@@ -19,7 +19,7 @@ const imageFields = `asset->{_id, url, extension, "width": metadata.dimensions.w
 const fileFields = `asset->{_id, url, extension, mimeType}`;
 
 const query = `{
-  "settings": *[_id == "siteSettings"][0]{_updatedAt, title, description, email, strapline, contactPrompt, services[]{name, text}},
+  "settings": *[_id == "siteSettings"][0]{_updatedAt, title, description, email, instagram, strapline, contactPrompt, services[]{name, text}},
   "home": *[_id == "homePage"][0]{_updatedAt, introTitle, introTags, "selectedWork": selectedWork[]->slug.current, howStatement, howNote, "phones": phones[]->slug.current},
   "studio": *[_id == "studioPage"][0]{_updatedAt, introTitle, introNote, introEnd, servicesIntro, howStatement, howParagraphs, "phones": phones[]->slug.current, whoStatement},
   "contact": *[_id == "contactPage"][0]{_updatedAt, title, sections[]{heading, text}},

@@ -20,10 +20,10 @@ export default function NotFound() {
           <p className="cell">Page not found</p>
           <p className="cell">The address may have changed, or the page never existed.</p>
           <Link href="/work" className="cell">
-            See the work <Arrow />
+            See the work<Arrow />
           </Link>
           <Link href="/" className="cell cell-end">
-            Back to the index <Arrow />
+            Back to the index<Arrow />
           </Link>
         </div>
       </section>

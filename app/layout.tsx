@@ -50,11 +50,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#content" className="skip-link">
           Skip to content
         </a>
-        <Header email={settings.email} strapline={settings.strapline} projects={projects} />
+        <Header email={settings.email} instagram={settings.instagram} strapline={settings.strapline} projects={projects} />
         <main id="content">{children}</main>
         <Footer
           title={settings.title}
           email={settings.email}
+          instagram={settings.instagram}
           strapline={settings.strapline}
           contactPrompt={settings.contactPrompt}
           year={new Date().getFullYear()}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Arrow } from "@/components/Arrow";
 import { Page } from "@/components/Page";
 import { contact, settings } from "../content";
 import { pageMetadata } from "../seo";
@@ -17,6 +18,11 @@ export default function ContactPage() {
         <a href={`mailto:${settings.email}`} className="contact-email">
           {settings.email}
         </a>
+        {settings.instagram && (
+          <a href={settings.instagram} className="social-link" target="_blank" rel="noopener">
+            Instagram<Arrow />
+          </a>
+        )}
       </section>
       {contact.sections.length > 0 && (
         <section className="section" aria-label="How to start">

@@ -31,7 +31,7 @@ export default function Home() {
             <p key={index} className="cell" />
           ))}
           <Link href="/work" className="cell cell-end">
-            See the work <Arrow />
+            See the work<Arrow />
           </Link>
         </div>
       </section>
@@ -45,7 +45,7 @@ export default function Home() {
             <p className="cell" />
             <p className="cell" />
             <Link href="/work" className="cell cell-end">
-              All work <Arrow />
+              All work<Arrow />
             </Link>
           </div>
           <ol className="reel">
@@ -80,7 +80,7 @@ export default function Home() {
           <p className="cell" />
           <p className="cell" />
           <Link href="/studio" className="cell cell-end">
-            About the studio <Arrow />
+            About the studio<Arrow />
           </Link>
         </div>
       </section>

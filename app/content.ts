@@ -30,6 +30,7 @@ export type Settings = {
   title: string;
   description: string;
   email: string;
+  instagram: string | null;
   strapline: string | null;
   contactPrompt: string | null;
   services: Service[];

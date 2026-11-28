@@ -14,6 +14,12 @@ export const siteSettings = defineType({
     defineField({ name: "title", title: "Site title", type: "string", validation: (rule) => rule.required() }),
     defineField({ name: "description", title: "Description", type: "text", rows: 2, validation: (rule) => rule.required() }),
     defineField({ name: "email", title: "Email", type: "string", validation: (rule) => rule.required().email() }),
+    defineField({
+      name: "instagram",
+      title: "Instagram",
+      type: "url",
+      validation: (rule) => rule.uri({ scheme: ["https"] }),
+    }),
     defineField({ name: "strapline", title: "Strapline", type: "string", description: "Shown in the header and footer." }),
     defineField({ name: "contactPrompt", title: "Contact prompt", type: "string", description: "Shown above the email in the footer." }),
     defineField({

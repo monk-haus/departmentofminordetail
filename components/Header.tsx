@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, ViewTransition } from "react";
 import type { Project } from "@/app/content";
+import { Arrow } from "./Arrow";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { HeaderTone } from "./HeaderTone";
 
@@ -21,9 +22,9 @@ function Marker() {
   );
 }
 
-type Props = { email: string; strapline: string | null; projects: Project[] };
+type Props = { email: string; instagram: string | null; strapline: string | null; projects: Project[] };
 
-export function Header({ email, strapline, projects }: Props) {
+export function Header({ email, instagram, strapline, projects }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLElement>(null);
@@ -124,6 +125,11 @@ export function Header({ email, strapline, projects }: Props) {
         </div>
         <div className="menu-foot">
           <a href={`mailto:${email}`}>{email}</a>
+          {instagram && (
+            <a href={instagram} target="_blank" rel="noopener">
+              Instagram<Arrow />
+            </a>
+          )}
         </div>
       </div>
     </>
