@@ -3,13 +3,13 @@ import { settings, siteUrl, type Project } from "./content";
 export const organizationId = `${siteUrl}/#organization`;
 
 export const organization = {
-  "@type": "ProfessionalService",
+  "@type": "Organization",
   "@id": organizationId,
   name: settings.title,
   url: siteUrl,
   email: `mailto:${settings.email}`,
   description: settings.description,
-  logo: `${siteUrl}/icon.svg`,
+  logo: { "@type": "ImageObject", url: `${siteUrl}/apple-touch-icon.png`, width: 180, height: 180 },
   sameAs: settings.instagram ? [settings.instagram] : undefined,
   image: `${siteUrl}/og.png`,
   slogan: "We look after the details.",
