@@ -19,12 +19,12 @@ const imageFields = `asset->{_id, url, extension, "width": metadata.dimensions.w
 const fileFields = `asset->{_id, url, extension, mimeType}`;
 
 const query = `{
-  "settings": *[_id == "siteSettings"][0]{title, description, email, strapline, contactPrompt, services[]{name, text}, shareImage{${imageFields}}},
-  "home": *[_id == "homePage"][0]{introTitle, introTags, "selectedWork": selectedWork[]->slug.current, selectedWorkNote, howStatement, howNote, "phones": phones[]->slug.current},
-  "studio": *[_id == "studioPage"][0]{introTitle, introNote, introEnd, servicesIntro, howStatement, howParagraphs, "phones": phones[]->slug.current, whoStatement},
-  "contact": *[_id == "contactPage"][0]{title, sections[]{heading, text}},
+  "settings": *[_id == "siteSettings"][0]{_updatedAt, title, description, email, strapline, contactPrompt, services[]{name, text}},
+  "home": *[_id == "homePage"][0]{_updatedAt, introTitle, introTags, "selectedWork": selectedWork[]->slug.current, selectedWorkNote, howStatement, howNote, "phones": phones[]->slug.current},
+  "studio": *[_id == "studioPage"][0]{_updatedAt, introTitle, introNote, introEnd, servicesIntro, howStatement, howParagraphs, "phones": phones[]->slug.current, whoStatement},
+  "contact": *[_id == "contactPage"][0]{_updatedAt, title, sections[]{heading, text}},
   "projects": *[_type == "project" && defined(slug.current)] | order(orderRank){
-    name, "slug": slug.current, kind, url, role, color, textOnColor, summary, body,
+    _updatedAt, name, "slug": slug.current, kind, url, role, color, textOnColor, summary, body,
     cover{${imageFields}}, screen{${fileFields}}, film{${fileFields}}, filmPoster{${imageFields}},
     phone{${fileFields}}, phonePoster{${imageFields}},
     gallery[]{_type, _key, ${imageFields}, "file": ${fileFields}}
@@ -49,15 +49,14 @@ const queue = (url, file) => {
   return `/cms/${file}`;
 };
 
-const image = (value, width, crop) => {
+const image = (value, width) => {
   const asset = value?.asset;
   if (!asset) return null;
   const outWidth = Math.min(width, asset.width);
-  const outHeight = crop ? Math.round((outWidth * crop[1]) / crop[0]) : Math.round((asset.height * outWidth) / asset.width);
-  const params = crop ? `w=${outWidth}&h=${outHeight}&fit=crop` : `w=${outWidth}&fit=max`;
+  const outHeight = Math.round((asset.height * outWidth) / asset.width);
   const id = asset._id.replace(/^image-/, "");
   return {
-    src: queue(`${asset.url}?${params}&fm=jpg&q=82`, `${id}-${outWidth}${crop ? "c" : ""}.jpg`),
+    src: queue(`${asset.url}?w=${outWidth}&fit=max&fm=jpg&q=82`, `${id}-${outWidth}.jpg`),
     width: outWidth,
     height: outHeight,
     alt: value.alt ?? "",
@@ -81,12 +80,12 @@ const site = {
   settings: {
     ...required(data.settings, "Site settings"),
     services: data.settings.services ?? [],
-    shareImage: image(data.settings.shareImage, 1200, [1200, 630]),
   },
   home: { introTags: [], selectedWork: [], phones: [], ...required(data.home, "Index page") },
   studio: { howParagraphs: [], phones: [], ...required(data.studio, "Studio page") },
   contact: { sections: [], ...required(data.contact, "Contact page") },
   projects: data.projects.map((project) => ({
+    updatedAt: project._updatedAt,
     name: project.name,
     slug: project.slug,
     kind: project.kind,

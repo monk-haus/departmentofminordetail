@@ -3,11 +3,13 @@ import { Page } from "@/components/Page";
 import { Phones } from "@/components/Phones";
 import { Services } from "@/components/Services";
 import { settings, studio, withPhone } from "../content";
+import { pageMetadata } from "../seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Studio",
   description: studio.introTitle,
-};
+  path: "/studio",
+});
 
 export default function StudioPage() {
   const notes = [...studio.howParagraphs.slice(0, 4)];

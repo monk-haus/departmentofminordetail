@@ -3,7 +3,10 @@ import { Host_Grotesk } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { projects, settings } from "./content";
+import { StructuredData } from "@/components/StructuredData";
+import { projects, settings, siteUrl } from "./content";
+import { graph, organization, website } from "./schema";
+import { shareImage } from "./seo";
 import "./globals.css";
 
 const host = Host_Grotesk({
@@ -12,20 +15,26 @@ const host = Host_Grotesk({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://departmentofminordetail.com"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: settings.title,
-    template: `%s, ${settings.title}`,
+    template: `%s | ${settings.title}`,
   },
   description: settings.description,
-  openGraph: {
-    title: settings.title,
-    description: settings.description,
-    siteName: settings.title,
-    images: settings.shareImage ? [{ url: settings.shareImage.src, width: settings.shareImage.width, height: settings.shareImage.height }] : [],
-    type: "website",
+  applicationName: settings.title,
+  authors: [{ name: settings.title, url: siteUrl }],
+  creator: settings.title,
+  publisher: settings.title,
+  category: "Design",
+  formatDetection: { email: false, telephone: false, address: false },
+  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
+  openGraph: { type: "website", locale: "en_GB", siteName: settings.title, images: [shareImage] },
+  twitter: { card: "summary_large_image", images: [shareImage.url] },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
-  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
@@ -49,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           year={new Date().getFullYear()}
         />
         <SmoothScroll />
+        <StructuredData data={graph(organization, website)} />
       </body>
     </html>
   );

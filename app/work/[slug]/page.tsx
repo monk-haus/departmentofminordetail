@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { Arrow } from "@/components/Arrow";
 import { AutoVideo } from "@/components/AutoVideo";
 import { Page } from "@/components/Page";
+import { StructuredData } from "@/components/StructuredData";
 import { WorkCard } from "@/components/WorkCard";
-import { projects } from "../../content";
+import { projects, settings } from "../../content";
+import { breadcrumbs, caseStudy, graph } from "../../schema";
+import { pageMetadata } from "../../seo";
 
 export const dynamicParams = false;
 
@@ -17,11 +20,11 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const { slug } = await params;
   const project = projects.find((entry) => entry.slug === slug);
   if (!project) return {};
-  return {
-    title: project.name,
-    description: project.summary,
-    openGraph: { images: [{ url: project.cover.src, width: project.cover.width, height: project.cover.height }] },
-  };
+  return pageMetadata({
+    title: `${project.name}, ${project.kind.toLowerCase()}`,
+    description: `${project.summary} ${project.role} by ${settings.title}.`,
+    path: `/work/${project.slug}`,
+  });
 }
 
 export default async function ProjectPage({ params }: PageProps<"/work/[slug]">) {
@@ -34,6 +37,16 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
 
   return (
     <Page>
+      <StructuredData
+        data={graph(
+          caseStudy(project),
+          breadcrumbs([
+            { name: "Index", path: "/" },
+            { name: "Work", path: "/work" },
+            { name: project.name, path: `/work/${project.slug}` },
+          ]),
+        )}
+      />
       <article style={tone}>
         <header className="intro intro-short">
           <h1 className="intro-title">{project.name}</h1>

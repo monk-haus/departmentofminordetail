@@ -7,6 +7,7 @@ import { Page } from "@/components/Page";
 export const metadata: Metadata = {
   title: "Page not found",
   description: "This page could not be found.",
+  robots: { index: false, follow: true },
 };
 
 export default function NotFound() {

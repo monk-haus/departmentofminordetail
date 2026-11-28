@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { CopyEmail } from "@/components/CopyEmail";
 import { Page } from "@/components/Page";
 import { contact, settings } from "../content";
+import { pageMetadata } from "../seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
-  description: `${contact.title} ${settings.email}`,
-};
+  description: `${contact.title} Email ${settings.title} at ${settings.email} and we will reply with questions or a short outline of how we would approach it.`,
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

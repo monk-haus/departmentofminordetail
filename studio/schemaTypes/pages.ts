@@ -3,7 +3,7 @@ import { CogIcon } from "@sanity/icons/Cog";
 import { EnvelopeIcon } from "@sanity/icons/Envelope";
 import { HomeIcon } from "@sanity/icons/Home";
 import { UsersIcon } from "@sanity/icons/Users";
-import { imageField, paragraphs, projectList } from "./fields";
+import { paragraphs, projectList } from "./fields";
 
 export const siteSettings = defineType({
   name: "siteSettings",
@@ -32,7 +32,6 @@ export const siteSettings = defineType({
         }),
       ],
     }),
-    imageField("shareImage", "Share image", "1200 × 630. Shown when a link to the site is shared."),
   ],
   preview: { prepare: () => ({ title: "Site" }) },
 });

@@ -6,6 +6,7 @@ export type GalleryItem = ({ kind: "image" } & Picture & { key: string }) | ({ k
 export type Service = { name: string; text: string | null };
 
 export type Project = {
+  updatedAt: string;
   name: string;
   slug: string;
   kind: string;
@@ -32,12 +33,13 @@ export type Settings = {
   strapline: string | null;
   contactPrompt: string | null;
   services: Service[];
-  shareImage: Picture | null;
+  _updatedAt: string;
 };
 
 type Site = {
   settings: Settings;
   home: {
+    _updatedAt: string;
     introTitle: string;
     introTags: string[];
     selectedWork: string[];
@@ -47,6 +49,7 @@ type Site = {
     phones: string[];
   };
   studio: {
+    _updatedAt: string;
     introTitle: string;
     introNote: string | null;
     introEnd: string | null;
@@ -56,11 +59,13 @@ type Site = {
     phones: string[];
     whoStatement: string | null;
   };
-  contact: { title: string; sections: { heading: string; text: string | null }[] };
+  contact: { _updatedAt: string; title: string; sections: { heading: string; text: string | null }[] };
   projects: Project[];
 };
 
 const content = site as Site;
+
+export const siteUrl = "https://departmentofminordetail.com";
 
 export const { settings, home, studio, contact, projects } = content;
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import { Page } from "@/components/Page";
@@ -5,6 +6,13 @@ import { Phones } from "@/components/Phones";
 import { Services } from "@/components/Services";
 import { WorkCard } from "@/components/WorkCard";
 import { home, pick, settings, withPhone } from "./content";
+import { pageMetadata } from "./seo";
+
+export const metadata: Metadata = pageMetadata({
+  absoluteTitle: `${settings.title} | ${settings.strapline ?? "Design and development studio"}`,
+  description: settings.description,
+  path: "/",
+});
 
 export default function Home() {
   const selected = pick(home.selectedWork);
@@ -13,7 +21,7 @@ export default function Home() {
     <Page>
       <section className="intro">
         <h1 className="intro-title">{home.introTitle}</h1>
-        <div className="row intro-row">
+        <div className="row intro-row intro-tags">
           {home.introTags.slice(0, 3).map((tag) => (
             <p key={tag} className="cell">
               {tag}
