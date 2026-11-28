@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useRef, useState, ViewTransition } from "react";
 import type { Project } from "@/app/content";
 import { useMountEffect } from "@/hooks/useMountEffect";
-import { CopyEmail } from "./CopyEmail";
 import { HeaderTone } from "./HeaderTone";
 
 const links = [
@@ -125,7 +124,6 @@ export function Header({ email, strapline, projects }: Props) {
         </div>
         <div className="menu-foot">
           <a href={`mailto:${email}`}>{email}</a>
-          <CopyEmail email={email} />
         </div>
       </div>
     </>

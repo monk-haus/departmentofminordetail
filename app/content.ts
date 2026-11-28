@@ -43,7 +43,6 @@ type Site = {
     introTitle: string;
     introTags: string[];
     selectedWork: string[];
-    selectedWorkNote: string | null;
     howStatement: string | null;
     howNote: string | null;
     phones: string[];

@@ -198,7 +198,7 @@ export function LostDetail() {
         </button>
       </div>
       <p className="lost-status" aria-live="polite">
-        {solved ? "Everything is in its place." : "One square has wandered off. Drag it back into the gap."}
+        {solved ? "Everything is in its place." : ""}
       </p>
     </div>
   );

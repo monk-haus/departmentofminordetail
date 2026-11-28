@@ -62,14 +62,36 @@ export function Playground() {
       if (!ink) return new Uint8ClampedArray(columns * rows * 4);
       const family = getComputedStyle(document.documentElement).getPropertyValue("--font-host") || "sans-serif";
       const label = value.trim() || " ";
-      let fontSize = rows * 0.95;
-      ink.font = `700 ${fontSize}px ${family}`;
-      const measured = ink.measureText(label).width;
-      if (measured > columns * 0.94) fontSize *= (columns * 0.94) / measured;
+      const words = label.split(/\s+/);
+      const layouts = [[label]];
+      if (words.length > 1) {
+        let best: string[] = [label];
+        let widest = Infinity;
+        for (let cut = 1; cut < words.length; cut++) {
+          const lines = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
+          ink.font = `700 100px ${family}`;
+          const width = Math.max(...lines.map((line) => ink.measureText(line).width));
+          if (width < widest) {
+            widest = width;
+            best = lines;
+          }
+        }
+        layouts.push(best);
+      }
+      const sizeFor = (lines: string[]) => {
+        ink.font = `700 100px ${family}`;
+        const width = Math.max(...lines.map((line) => ink.measureText(line).width));
+        return Math.min((rows * 0.86) / lines.length, (100 * columns * 0.92) / width);
+      };
+      const lines = layouts.reduce((current, next) => (sizeFor(next) > sizeFor(current) * 1.15 ? next : current));
+      const fontSize = sizeFor(lines);
       ink.font = `700 ${fontSize}px ${family}`;
       ink.textBaseline = "middle";
       ink.fillStyle = "#000";
-      ink.fillText(label, (columns - ink.measureText(label).width) / 2, rows / 2 + fontSize * 0.04);
+      lines.forEach((line, index) => {
+        const y = rows / 2 + (index - (lines.length - 1) / 2) * fontSize * 0.98 + fontSize * 0.04;
+        ink.fillText(line, (columns - ink.measureText(line).width) / 2, y);
+      });
       return ink.getImageData(0, 0, columns, rows).data;
     };
 
@@ -90,8 +112,9 @@ export function Playground() {
       element.height = height * ratio;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       const narrow = width < 700;
-      pitch = dense ? (narrow ? 8 : 11) : narrow ? 13 : 18;
-      size = dense ? (narrow ? 3.5 : 5) : narrow ? 6 : 9;
+      const medium = width < 1000;
+      pitch = dense ? (narrow ? 7 : medium ? 8.5 : 11) : narrow ? 12 : medium ? 14 : 18;
+      size = dense ? (narrow ? 3.6 : medium ? 4 : 5) : narrow ? 6.5 : medium ? 7.5 : 9;
       columns = Math.floor(width / pitch);
       rows = Math.floor(height / pitch);
       const offsetX = (width - (columns - 1) * pitch) / 2;

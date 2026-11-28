@@ -42,7 +42,7 @@ export default function Home() {
             <h2 id="work-title" className="cell">
               Selected work
             </h2>
-            <p className="cell">{home.selectedWorkNote}</p>
+            <p className="cell" />
             <p className="cell" />
             <Link href="/work" className="cell cell-end">
               All work <Arrow />

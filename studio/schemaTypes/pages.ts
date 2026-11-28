@@ -45,7 +45,6 @@ export const homePage = defineType({
     defineField({ name: "introTitle", title: "Intro", type: "text", rows: 3, validation: (rule) => rule.required() }),
     defineField({ name: "introTags", title: "Intro tags", type: "array", of: [defineArrayMember({ type: "string" })] }),
     projectList("selectedWork", "Selected work", "Drag to reorder."),
-    defineField({ name: "selectedWorkNote", title: "Selected work note", type: "string" }),
     defineField({ name: "howStatement", title: "How we work", type: "text", rows: 3 }),
     defineField({ name: "howNote", title: "How we work note", type: "text", rows: 2 }),
     projectList("phones", "Phone recordings", "Three projects whose phone recordings are shown. Drag to reorder."),

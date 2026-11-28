@@ -42,10 +42,7 @@ export default function WorkPage() {
           <p className="cell">{projects.length} projects</p>
           <p className="cell">Websites, online stores and portfolios we have designed and built.</p>
           <p className="cell" />
-          <p className="cell cell-end">
-            <span className="for-mouse">Hover a project to see the live site</span>
-            <span className="for-touch">Each site plays as you scroll to it</span>
-          </p>
+          <p className="cell" />
         </div>
       </section>
       <StructuredData data={graph(collection, breadcrumbs([{ name: "Index", path: "/" }, { name: "Work", path: "/work" }]))} />

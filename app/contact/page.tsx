@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { CopyEmail } from "@/components/CopyEmail";
 import { Page } from "@/components/Page";
 import { contact, settings } from "../content";
 import { pageMetadata } from "../seo";
@@ -18,7 +17,6 @@ export default function ContactPage() {
         <a href={`mailto:${settings.email}`} className="contact-email">
           {settings.email}
         </a>
-        <CopyEmail email={settings.email} />
       </section>
       {contact.sections.length > 0 && (
         <section className="section" aria-label="How to start">

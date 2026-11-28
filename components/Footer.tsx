@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CopyEmail } from "./CopyEmail";
 import { Playground } from "./Playground";
 
 type Props = { title: string; email: string; strapline: string | null; contactPrompt: string | null; year: number };
@@ -18,7 +17,6 @@ export function Footer({ title, email, strapline, contactPrompt, year }: Props) 
           <a href={`mailto:${email}`} className="footer-email">
             {email}
           </a>
-          <CopyEmail email={email} />
         </div>
       )}
       <div className="footer-columns">
