@@ -12,7 +12,6 @@ export const organization = {
   logo: { "@type": "ImageObject", url: `${siteUrl}/apple-touch-icon.png`, width: 180, height: 180 },
   sameAs: settings.instagram ? [settings.instagram] : undefined,
   image: `${siteUrl}/og.png`,
-  slogan: "We look after the details.",
   knowsAbout: settings.services.map((service) => service.name),
   hasOfferCatalog: {
     "@type": "OfferCatalog",

@@ -14,7 +14,7 @@ export default function NotFound() {
   return (
     <Page>
       <section className="intro intro-lost">
-        <h1 className="intro-title">This page has gone missing. A small detail, but we noticed.</h1>
+        <h1 className="intro-title">This page has gone missing.</h1>
         <LostDetail />
         <div className="row intro-row">
           <p className="cell">Page not found</p>
