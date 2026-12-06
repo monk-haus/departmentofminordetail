@@ -24,8 +24,8 @@ type Api = {
   tidy: () => void;
 };
 
-const INK = "#121212";
-const QUIET = "#cfcdc8";
+const INK = "#000000";
+const QUIET = "#d6d6d6";
 const DEFAULT_TEXT = "Minor Detail";
 
 export function Playground() {

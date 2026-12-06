@@ -5,8 +5,8 @@ import { useMountEffect } from "@/hooks/useMountEffect";
 
 type Cell = { x: number; y: number };
 
-const INK = "#121212";
-const QUIET = "#cfcdc8";
+const INK = "#000000";
+const QUIET = "#d6d6d6";
 
 export function LostDetail() {
   const stage = useRef<HTMLDivElement>(null);

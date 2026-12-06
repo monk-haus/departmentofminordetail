@@ -8,10 +8,10 @@
 }
 
 :root {
-  --ground: #efeeeb;
-  --ink: #121212;
-  --line: #d9d7d2;
-  --quiet: #8a8782;
+  --ground: #ffffff;
+  --ink: #000000;
+  --line: #e2e2e2;
+  --quiet: #888888;
   --gutter: clamp(16px, 1.6vw, 28px);
   --gap: clamp(12px, 1.4vw, 24px);
   --header: 56px;
@@ -605,7 +605,7 @@ main {
 }
 
 .dark .section-row > :first-child {
-  color: #8a8782;
+  color: #888888;
 }
 
 .dark-statement {
