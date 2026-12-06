@@ -1075,8 +1075,7 @@ main {
   }
 
   .lined {
-    background-image: linear-gradient(var(--line), var(--line));
-    background-position: 50% 0;
+    background-image: none;
   }
 
   .playground-controls {
@@ -1096,12 +1095,12 @@ main {
   }
 
   .playground-controls > .playground-group:nth-of-type(2) {
-    grid-column: 2;
+    display: none;
   }
 
   .playground-tidy {
-    grid-column: 1;
-    justify-self: start;
+    grid-column: 2;
+    justify-self: end;
   }
 
   .header {

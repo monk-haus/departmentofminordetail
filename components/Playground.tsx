@@ -48,7 +48,7 @@ export function Playground() {
     let size = 0;
     let pitch = 0;
     let word = DEFAULT_TEXT;
-    let dense = true;
+    let fineGrid = true;
     let frame = 0;
     let visible = false;
     let ripples: { x: number; y: number; start: number }[] = [];
@@ -113,8 +113,9 @@ export function Playground() {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       const narrow = width < 700;
       const medium = width < 1000;
-      pitch = dense ? (narrow ? 7 : medium ? 8.5 : 11) : narrow ? 12 : medium ? 14 : 18;
-      size = dense ? (narrow ? 3.6 : medium ? 4 : 5) : narrow ? 6.5 : medium ? 7.5 : 9;
+      const dense = fineGrid || width < 900;
+      pitch = dense ? (narrow ? 7 : medium ? 8.5 : 11) : medium ? 14 : 18;
+      size = dense ? (narrow ? 3.6 : medium ? 4 : 5) : medium ? 7.5 : 9;
       columns = Math.floor(width / pitch);
       rows = Math.floor(height / pitch);
       const offsetX = (width - (columns - 1) * pitch) / 2;
@@ -253,7 +254,7 @@ export function Playground() {
         wake();
       },
       setFine: (value) => {
-        dense = value;
+        fineGrid = value;
         layout();
       },
       tidy: () => {
