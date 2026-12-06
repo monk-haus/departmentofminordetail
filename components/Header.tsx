@@ -98,6 +98,8 @@ export function Header({ email, instagram, strapline, projects }: Props) {
               <img
                 key={project.slug}
                 src={project.cover.src}
+                srcSet={project.cover.srcSet}
+                sizes="(max-width: 899px) 100vw, 50vw"
                 alt=""
                 width={project.cover.width}
                 height={project.cover.height}

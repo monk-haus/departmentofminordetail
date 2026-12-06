@@ -59,7 +59,7 @@ export function WorkCard({ project, live = false, focus = false, linked = true }
 
   const card = (
     <div ref={frame} className="card-media" data-active={live ? "" : undefined}>
-      <img className="card-image" src={project.cover.src} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} loading="lazy" />
+      <img className="card-image" src={project.cover.src} srcSet={project.cover.srcSet} sizes="(max-width: 899px) 100vw, 75vw" alt={project.cover.alt} width={project.cover.width} height={project.cover.height} loading="lazy" />
       <div className="card-screen">
         <video
           ref={video}

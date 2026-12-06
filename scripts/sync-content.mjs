@@ -49,14 +49,22 @@ const queue = (url, file) => {
   return `/cms/${file}`;
 };
 
+const steps = [800, 1600, 2400];
+
 const image = (value, width) => {
   const asset = value?.asset;
   if (!asset) return null;
   const outWidth = Math.min(width, asset.width);
   const outHeight = Math.round((asset.height * outWidth) / asset.width);
   const id = asset._id.replace(/^image-/, "");
+  const widths = [...steps.filter((step) => step < outWidth), outWidth];
+  const files = widths.map((size) => ({
+    size,
+    src: queue(`${asset.url}?w=${size}&fit=max&fm=webp&q=80`, `${id}-${size}.webp`),
+  }));
   return {
-    src: queue(`${asset.url}?w=${outWidth}&fit=max&fm=jpg&q=82`, `${id}-${outWidth}.jpg`),
+    src: files.at(-1).src,
+    srcSet: files.map((file) => `${file.src} ${file.size}w`).join(", "),
     width: outWidth,
     height: outHeight,
     alt: value.alt ?? "",
@@ -93,7 +101,7 @@ const site = {
     domain: new URL(project.url).hostname.replace(/^www\./, ""),
     role: project.role ?? "Design and development",
     color: project.color,
-    onColor: project.textOnColor === "dark" ? "#121212" : "#ffffff",
+    onColor: project.textOnColor === "dark" ? "#000000" : "#ffffff",
     summary: project.summary,
     body: project.body ?? [],
     cover: required(image(project.cover, 2400), `${project.name} cover`),

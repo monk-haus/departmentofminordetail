@@ -1,6 +1,6 @@
 import site from "@/content/site.json";
 
-export type Picture = { src: string; width: number; height: number; alt: string };
+export type Picture = { src: string; srcSet: string; width: number; height: number; alt: string };
 export type Clip = { src: string; type: string };
 export type GalleryItem = ({ kind: "image" } & Picture & { key: string }) | ({ kind: "video" } & Clip & { key: string });
 export type Service = { name: string; text: string | null };

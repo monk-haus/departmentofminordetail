@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
+import { FillText } from "@/components/FillText";
 import { Page } from "@/components/Page";
 import { Phones } from "@/components/Phones";
 import { Services } from "@/components/Services";
@@ -73,7 +74,7 @@ export default function Home() {
             How we work
           </h2>
         </div>
-        {home.howStatement && <p className="dark-statement">{home.howStatement}</p>}
+        {home.howStatement && <FillText className="dark-statement" text={home.howStatement} />}
         <Phones projects={withPhone(home.phones)} />
         <div className="row dark-row">
           <p className="cell">{home.howNote}</p>

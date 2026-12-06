@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FillText } from "@/components/FillText";
 import { Page } from "@/components/Page";
 import { Phones } from "@/components/Phones";
 import { Services } from "@/components/Services";
@@ -42,7 +43,7 @@ export default function StudioPage() {
             How we work
           </h2>
         </div>
-        {studio.howStatement && <p className="dark-statement">{studio.howStatement}</p>}
+        {studio.howStatement && <FillText className="dark-statement" text={studio.howStatement} />}
         <Phones projects={withPhone(studio.phones)} />
         {notes.length > 0 && (
           <div className="row dark-row">
@@ -62,7 +63,7 @@ export default function StudioPage() {
               Who we work with
             </h2>
           </div>
-          <p className="statement">{studio.whoStatement}</p>
+          <FillText className="statement" text={studio.whoStatement} />
         </section>
       )}
     </Page>

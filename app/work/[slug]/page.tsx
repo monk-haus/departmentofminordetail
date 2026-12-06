@@ -103,6 +103,8 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                   key={item.key}
                   className="field-page"
                   src={item.src}
+                  srcSet={item.srcSet}
+                  sizes="(max-width: 899px) 100vw, 84vw"
                   alt={item.alt || `A page from ${project.domain}`}
                   width={item.width}
                   height={item.height}
@@ -134,6 +136,9 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               All work<Arrow />
             </Link>
           </div>
+          <Link href={`/work/${next.slug}`} className="next-name">
+            {next.name}
+          </Link>
           <div className="next-card">
             <WorkCard project={next} />
           </div>
