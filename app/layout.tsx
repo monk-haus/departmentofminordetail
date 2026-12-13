@@ -10,6 +10,7 @@ const pixel = Geist_Pixel({
   weight: "400",
   variable: "--font-pixel",
   subsets: ["latin", "latin-ext"],
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
