@@ -19,13 +19,13 @@ const imageFields = `asset->{_id, url, extension, "width": metadata.dimensions.w
 const fileFields = `asset->{_id, url, extension, mimeType}`;
 
 const query = `{
-  "settings": *[_id == "siteSettings"][0]{_updatedAt, title, description, email, instagram, strapline, contactPrompt, services[]{name, text}},
-  "home": *[_id == "homePage"][0]{_updatedAt, introTitle, introTags, "selectedWork": selectedWork[]->slug.current, howStatement, howNote, "phones": phones[]->slug.current},
-  "studio": *[_id == "studioPage"][0]{_updatedAt, introTitle, introNote, introEnd, servicesIntro, howStatement, howParagraphs, "phones": phones[]->slug.current, whoStatement},
+  "settings": *[_id == "siteSettings"][0]{_updatedAt, title, description, email, instagram, strapline, services[]{name, text}},
+  "home": *[_id == "homePage"][0]{_updatedAt, introTitle},
+  "studio": *[_id == "studioPage"][0]{_updatedAt, introTitle, introNote, introEnd, howStatement, howParagraphs, whoStatement},
   "contact": *[_id == "contactPage"][0]{_updatedAt, title, sections[]{heading, text}},
   "projects": *[_type == "project" && defined(slug.current)] | order(orderRank){
-    _updatedAt, name, "slug": slug.current, kind, url, role, color, textOnColor, summary, body,
-    cover{${imageFields}}, screen{${fileFields}}, film{${fileFields}}, filmPoster{${imageFields}},
+    _updatedAt, name, "slug": slug.current, kind, url, role, color, summary, body,
+    cover{${imageFields}}, screen{${fileFields}},
     phone{${fileFields}}, phonePoster{${imageFields}},
     gallery[]{_type, _key, ${imageFields}, "file": ${fileFields}}
   }
@@ -89,8 +89,8 @@ const site = {
     ...required(data.settings, "Site settings"),
     services: data.settings.services ?? [],
   },
-  home: { introTags: [], selectedWork: [], phones: [], ...required(data.home, "Index page") },
-  studio: { howParagraphs: [], phones: [], ...required(data.studio, "Studio page") },
+  home: required(data.home, "Index page"),
+  studio: { howParagraphs: [], ...required(data.studio, "Studio page") },
   contact: { sections: [], ...required(data.contact, "Contact page") },
   projects: data.projects.map((project) => ({
     updatedAt: project._updatedAt,
@@ -101,13 +101,10 @@ const site = {
     domain: new URL(project.url).hostname.replace(/^www\./, ""),
     role: project.role ?? "Design and development",
     color: project.color,
-    onColor: project.textOnColor === "dark" ? "#000000" : "#ffffff",
     summary: project.summary,
     body: project.body ?? [],
     cover: required(image(project.cover, 2400), `${project.name} cover`),
     screen: required(video(project.screen), `${project.name} screen recording`),
-    film: video(project.film),
-    filmPoster: image(project.filmPoster, 1920),
     phone: video(project.phone),
     phonePoster: image(project.phonePoster, 780),
     gallery: (project.gallery ?? [])

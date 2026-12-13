@@ -1,0 +1,206 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useMountEffect } from "@/hooks/useMountEffect";
+import { projects, settings } from "@/app/content";
+import { isCompact, prefersStill } from "@/lib/media";
+import { loadPattern, patternImage, savePattern, type Pattern } from "@/lib/pattern";
+import { idAt, pageTitle, pathOf, projectId } from "@/lib/routes";
+import { frontOf, iconColumn, menuHeight, windowsReducer, type Action, type Area, type Frame, type Win } from "@/lib/windows";
+import { AppBody, appIcons, appSize, appTitle } from "./apps";
+import { MenuBar, type Menu } from "./MenuBar";
+import { OpenLink } from "./OpenLink";
+import { PixelIcon } from "./PixelIcon";
+import { SystemContext } from "./system";
+import { Window } from "./Window";
+
+const area = (): Area => ({ w: window.innerWidth, h: window.innerHeight });
+
+const fit = (id: string, count: number): Frame => {
+  const { w, h } = area();
+  const size = appSize(id);
+  const width = Math.min(size.w, w - 24);
+  const height = Math.min(size.h, h - menuHeight - 28);
+  const room = { x: Math.max(0, w - iconColumn - width), y: Math.max(0, h - menuHeight - height) };
+  const step = (count % 5) * 28;
+  return {
+    w: width,
+    h: height,
+    x: Math.round(Math.min(room.x * 0.4 + step, room.x)),
+    y: Math.round(menuHeight + Math.min(room.y * 0.3 + step, room.y - 14)),
+  };
+};
+
+const homeWindows = (): Win[] => {
+  const { w, h } = area();
+  const readme = { id: "readme", restore: null, z: 2 };
+  if (isCompact() || w < 1080) return [{ ...readme, frame: fit("readme", 0) }];
+  const usable = w - iconColumn;
+  const width = Math.min(Math.round(usable * 0.56), 860);
+  const left = Math.round((usable - Math.min(usable - 48, 1180)) / 2);
+  const right = usable - left;
+  const top = menuHeight + Math.round((h - menuHeight) * 0.05);
+  return [
+    {
+      id: "work",
+      restore: null,
+      z: 1,
+      frame: { x: right - width, y: top, w: width, h: Math.round((h - menuHeight) * 0.8) },
+    },
+    {
+      ...readme,
+      frame: { x: left, y: Math.round(h * 0.4), w: right - width - left + 14, h: Math.min(390, Math.round(h * 0.52)) },
+    },
+  ];
+};
+
+const openingWindows = (start: string): Win[] => {
+  if (start === "readme") return homeWindows();
+  const first = { id: start, frame: fit(start, 0), restore: null, z: 3 };
+  if (isCompact() || start === "missing") return [first];
+  if (start === "work") return homeWindows().map((win) => (win.id === "work" ? { ...win, z: 3 } : win));
+  return [{ id: "work", frame: fit("work", 2), restore: null, z: 1 }, first];
+};
+
+const showAddress = (wins: Win[], added: boolean) => {
+  const id = frontOf(wins)?.id ?? "readme";
+  if (id === "missing") return;
+  const path = pathOf(id) ?? "/";
+  if (path !== window.location.pathname) window.history[added ? "pushState" : "replaceState"](null, "", path);
+  document.title = pageTitle(id);
+};
+
+type Props = { start: string; onRestart: () => void; onSleep: () => void; asleep: boolean };
+
+export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
+  const [wins, setWins] = useState(() => openingWindows(start));
+  const latest = useRef(wins);
+  const [pattern, setPatternState] = useState(loadPattern);
+  const trail = useRef<HTMLDivElement>(null);
+  const front = frontOf(wins);
+
+  const change = (action: Action) => {
+    const next = windowsReducer(latest.current, action);
+    if (next === latest.current) return false;
+    latest.current = next;
+    setWins(next);
+    return true;
+  };
+
+  const dispatch = (action: Action) => {
+    const known = latest.current.some((win) => "id" in action && win.id === action.id);
+    if (change(action)) showAddress(latest.current, action.type === "open" && !known);
+  };
+
+  useMountEffect(() => {
+    const onBack = () => {
+      const id = idAt(window.location.pathname);
+      if (!id) return;
+      if (isCompact()) change({ type: "closeAll" });
+      change({ type: "open", id, frame: fit(id, latest.current.length) });
+      document.title = pageTitle(id);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") dispatch({ type: "closeFront" });
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("popstate", onBack);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onBack);
+    };
+  });
+
+  const setPattern = (next: Pattern) => {
+    setPatternState(next);
+    savePattern(next);
+  };
+
+  const open = (id: string, from?: Element | null) => {
+    const frame = wins.find((win) => win.id === id)?.frame ?? fit(id, wins.length);
+    const show = () => dispatch({ type: "open", id, frame });
+    const element = trail.current;
+    if (!from || !element || prefersStill() || isCompact() || wins.some((win) => win.id === id)) return show();
+    const origin = from.getBoundingClientRect();
+    element.hidden = false;
+    element.animate(
+      [
+        { left: `${origin.x}px`, top: `${origin.y}px`, width: `${origin.width}px`, height: `${origin.height}px` },
+        { left: `${frame.x}px`, top: `${frame.y}px`, width: `${frame.w}px`, height: `${frame.h}px` },
+      ],
+      { duration: 190, easing: "steps(7, jump-none)" },
+    ).onfinish = () => {
+      element.hidden = true;
+      show();
+    };
+  };
+
+  const menus: Menu[] = [
+    {
+      label: settings.title,
+      mark: true,
+      items: [
+        { label: "About the studio", run: () => open("studio") },
+        { label: "What we do", run: () => open("services") },
+        ...(settings.instagram ? [{ label: "Instagram", run: () => void window.open(settings.instagram ?? "", "_blank", "noopener") }] : []),
+        { label: "Desktop pattern", rule: true, run: () => open("pattern") },
+        { label: "Spot the detail", run: () => open("game") },
+      ],
+    },
+    {
+      label: "File",
+      items: [
+        { label: "New message", run: () => open("contact") },
+        { label: "Open work", run: () => open("work") },
+        { label: "Close window", hint: "Esc", rule: true, disabled: !front, run: () => dispatch({ type: "closeFront" }) },
+        { label: "Close all", disabled: !front, run: () => dispatch({ type: "closeAll" }) },
+      ],
+    },
+    {
+      label: "Work",
+      items: projects.map((project) => ({ label: project.name, run: () => open(projectId(project.slug)) })),
+    },
+    {
+      label: "Special",
+      items: [
+        { label: "Tidy windows", disabled: !front || isCompact(), run: () => dispatch({ type: "tidy", area: area() }) },
+        { label: "Sleep", rule: true, run: onSleep },
+        { label: "Restart", run: onRestart },
+      ],
+    },
+  ];
+
+  return (
+    <SystemContext value={{ open, pattern, setPattern }}>
+      <div className="desktop" style={{ backgroundImage: patternImage(pattern) }} inert={asleep}>
+        <h1 className="unseen">{settings.title}</h1>
+        <MenuBar menus={menus} onEmail={(from) => open("contact", from)} />
+        <main className="surface">
+          <nav className="icons" aria-label="Desktop items">
+            {appIcons.map((icon) => (
+              <OpenLink key={icon} id={icon} className="icon">
+                <PixelIcon name={icon} />
+                <span className="icon-label">{appTitle(icon)}</span>
+              </OpenLink>
+            ))}
+          </nav>
+          {wins.map((win) => (
+            <Window
+              key={win.id}
+              win={win}
+              title={appTitle(win.id)}
+              front={win.id === front?.id}
+              onFocus={() => dispatch({ type: "focus", id: win.id })}
+              onClose={() => dispatch({ type: "close", id: win.id })}
+              onZoom={() => dispatch({ type: "zoom", id: win.id, area: area() })}
+              onPlace={(frame) => dispatch({ type: "place", id: win.id, frame })}
+            >
+              <AppBody id={win.id} active={win.id === front?.id && !asleep} />
+            </Window>
+          ))}
+        </main>
+        <div ref={trail} className="outline" hidden />
+      </div>
+    </SystemContext>
+  );
+}

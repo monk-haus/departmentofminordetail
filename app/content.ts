@@ -14,13 +14,10 @@ export type Project = {
   domain: string;
   role: string;
   color: string;
-  onColor: string;
   summary: string;
   body: string[];
   cover: Picture;
   screen: Clip;
-  film: Clip | null;
-  filmPoster: Picture | null;
   phone: Clip | null;
   phonePoster: Picture | null;
   gallery: GalleryItem[];
@@ -32,7 +29,6 @@ export type Settings = {
   email: string;
   instagram: string | null;
   strapline: string | null;
-  contactPrompt: string | null;
   services: Service[];
   _updatedAt: string;
 };
@@ -42,21 +38,14 @@ type Site = {
   home: {
     _updatedAt: string;
     introTitle: string;
-    introTags: string[];
-    selectedWork: string[];
-    howStatement: string | null;
-    howNote: string | null;
-    phones: string[];
   };
   studio: {
     _updatedAt: string;
     introTitle: string;
     introNote: string | null;
     introEnd: string | null;
-    servicesIntro: string | null;
     howStatement: string | null;
     howParagraphs: string[];
-    phones: string[];
     whoStatement: string | null;
   };
   contact: { _updatedAt: string; title: string; sections: { heading: string; text: string | null }[] };
@@ -70,7 +59,3 @@ export const siteUrl = "https://departmentofminordetail.com";
 export const { settings, home, studio, contact, projects } = content;
 
 export const findProject = (slug: string) => projects.find((project) => project.slug === slug);
-
-export const pick = (slugs: string[]) => slugs.map(findProject).filter((project): project is Project => Boolean(project));
-
-export const withPhone = (slugs: string[]) => pick(slugs).filter((project) => project.phone);

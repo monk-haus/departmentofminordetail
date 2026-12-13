@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Page } from "@/components/Page";
-import { WorkCard } from "@/components/WorkCard";
+import { Machine } from "@/components/Machine";
+import { Plain, PlainWork } from "@/components/Plain";
 import { StructuredData } from "@/components/StructuredData";
 import { projects, settings, siteUrl } from "../content";
 import { breadcrumbs, graph, organizationId } from "../schema";
@@ -35,26 +35,14 @@ const collection = {
 
 export default function WorkPage() {
   return (
-    <Page>
-      <section className="intro intro-short">
-        <h1 className="intro-title">Work</h1>
-        <div className="row intro-row">
-          <p className="cell">{projects.length} projects</p>
-          <p className="cell">Websites, online stores and portfolios we have designed and built.</p>
-          <p className="cell" />
-          <p className="cell" />
-        </div>
-      </section>
+    <>
       <StructuredData data={graph(collection, breadcrumbs([{ name: "Index", path: "/" }, { name: "Work", path: "/work" }]))} />
-      <section className="section section-tight" aria-label="Projects">
-        <ol className="work-grid">
-          {projects.map((project) => (
-            <li key={project.slug}>
-              <WorkCard project={project} />
-            </li>
-          ))}
-        </ol>
-      </section>
-    </Page>
+      <Machine start="work">
+        <Plain>
+          <h1>Work</h1>
+          <PlainWork />
+        </Plain>
+      </Machine>
+    </>
   );
 }

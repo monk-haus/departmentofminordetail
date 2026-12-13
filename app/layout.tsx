@@ -1,16 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Host_Grotesk } from "next/font/google";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import { Geist_Pixel } from "next/font/google";
 import { StructuredData } from "@/components/StructuredData";
-import { projects, settings, siteUrl } from "./content";
+import { settings, siteUrl } from "./content";
 import { graph, organization, website } from "./schema";
 import { shareImage } from "./seo";
 import "./globals.css";
 
-const host = Host_Grotesk({
-  variable: "--font-host",
+const pixel = Geist_Pixel({
+  weight: "400",
+  variable: "--font-pixel",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -45,22 +43,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={host.variable}>
+    <html lang="en-GB" className={pixel.variable}>
       <body>
-        <a href="#content" className="skip-link">
-          Skip to content
-        </a>
-        <Header email={settings.email} instagram={settings.instagram} strapline={settings.strapline} projects={projects} />
-        <main id="content">{children}</main>
-        <Footer
-          title={settings.title}
-          email={settings.email}
-          instagram={settings.instagram}
-          strapline={settings.strapline}
-          contactPrompt={settings.contactPrompt}
-          year={new Date().getFullYear()}
-        />
-        <SmoothScroll />
+        <noscript>
+          <style>{".boot{display:none}html,body{height:auto;overflow:auto}"}</style>
+        </noscript>
+        {children}
         <StructuredData data={graph(organization, website)} />
       </body>
     </html>
