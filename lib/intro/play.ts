@@ -1,3 +1,4 @@
+import { createWalker, founder } from "./founder";
 import { followHand, type Hand } from "./hand";
 import type { Plane, Scene, View } from "./scene";
 
@@ -23,6 +24,8 @@ type Moment = Pick<View, "drift" | "flight" | "glow" | "lamp">;
 const openStage = ({ scene, glass, objects }: Stage, step: (passed: number, hand: Hand) => Moment | null) => {
   const hand = followHand(objects);
   const sway = { x: 0, y: 0 };
+  const walker = createWalker();
+  const figure = [...objects.children].findIndex((child) => (child as HTMLElement).dataset.thing === founder.id);
   const light = objects.childElementCount ? Array.from(objects.children, () => 0) : [];
   let last = 0;
   let frame = 0;
@@ -45,8 +48,10 @@ const openStage = ({ scene, glass, objects }: Stage, step: (passed: number, hand
       light[index] = value + (wanted - value) * (1 - Math.exp(-passed / 70));
     });
 
-    const view: View = { ...moment, sway: [sway.x, sway.y], light };
-    const key = [moment.drift, moment.flight, moment.glow, moment.lamp, sway.x, sway.y, ...light].map((value) => value.toFixed(4)).join();
+    walker.move(passed, atDesk && figure >= 0 && hand.pointed === figure, [sway.x, sway.y]);
+
+    const view: View = { ...moment, sway: [sway.x, sway.y], light, pose: walker.pose };
+    const key = [moment.drift, moment.flight, moment.glow, moment.lamp, sway.x, sway.y, ...light, ...Object.values(walker.pose).flat()].map((value) => value.toFixed(4)).join();
     if (key === shown) return;
     shown = key;
     const { transform, grain, boxes } = scene.draw(view);
@@ -54,7 +59,9 @@ const openStage = ({ scene, glass, objects }: Stage, step: (passed: number, hand
     glass.style.setProperty("--grain", String(grain));
     objects.toggleAttribute("data-near", atDesk);
     boxes.forEach(({ left, top, width, height }, index) => {
-      const style = (objects.children[index] as HTMLElement).style;
+      const thing = objects.children[index] as HTMLElement;
+      const style = thing.style;
+      thing.toggleAttribute("data-out", index === figure && walker.pose.out > 0.5);
       style.translate = `${left}px ${top}px`;
       style.width = `${width}px`;
       style.height = `${height}px`;

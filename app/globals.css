@@ -236,6 +236,24 @@ body:has(.glass[style]) .plain {
   inset: min(0px, 100% - 48px) min(0px, (100% - 48px) / 2) 0;
 }
 
+.thing[data-thing="founder"] .thing-name {
+  top: auto;
+  bottom: calc(100% + 10px);
+  left: 40%;
+}
+
+.thing[data-thing="founder"]:not([data-out]) .thing-name {
+  opacity: 0;
+}
+
+.thing[data-thing="founder"][data-out] .thing-name {
+  opacity: 1;
+}
+
+.thing[data-thing="founder"]::before {
+  inset: 0 0 0 min(0px, 100% - 48px);
+}
+
 .thing[data-thing="contact"] {
   z-index: 1;
 }

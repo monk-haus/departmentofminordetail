@@ -1,3 +1,4 @@
+import { founder } from "@/lib/intro/founder";
 import { things } from "@/lib/intro/things";
 import { appTitle } from "./apps";
 
@@ -10,6 +11,11 @@ type Props = {
   onPick: (id: string) => void;
 };
 
+const meetFounder = (figure: HTMLElement) => {
+  if (figure.hasAttribute("data-out")) window.open(founder.url, "_blank", "noopener");
+  else figure.focus({ preventScroll: true });
+};
+
 export function Desk({ canvas, objects, label, hint, onEnter, onPick }: Props) {
   return (
     <div className="intro">
@@ -17,8 +23,8 @@ export function Desk({ canvas, objects, label, hint, onEnter, onPick }: Props) {
       <button type="button" className="intro-enter" onClick={onEnter} aria-label={label} />
       <div ref={objects} className="things">
         {things.map(({ id }) => (
-          <button key={id} type="button" className="thing" data-thing={id} onClick={() => onPick(id)}>
-            <span className="thing-name">{appTitle(id)}</span>
+          <button key={id} type="button" className="thing" data-thing={id} onClick={(event) => (id === founder.id ? meetFounder(event.currentTarget) : onPick(id))}>
+            <span className="thing-name">{id === founder.id ? founder.name : appTitle(id)}</span>
           </button>
         ))}
       </div>

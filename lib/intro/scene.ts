@@ -1,24 +1,29 @@
 import { isCompact } from "@/lib/media";
+import { founder, type Pose } from "./founder";
 import { lookAt, mix, mixVec, multiply, perspective, type Matrix, type Vec } from "./matrix";
 import { fragment, vertex } from "./shaders";
-import { things } from "./things";
+import { things, type Thing } from "./things";
 
 export const screen = { width: 1.64, height: 1.23 };
 
 const screenCentre: Vec = [0, 1.98, 0.93];
 const fov = Math.PI / 6;
-const edition = 2;
+const edition = 3;
 const reach = 24;
 const stride = 12;
-const pictures = ["machine", "objects", "desk", "wall"];
+const pictures = ["machine", "objects", "desk", "wall", "founder"];
 const start = { eye: [2.45, 3.1, 11.6] as Vec, target: [-0.3, 1.4, 0.5] as Vec };
 const settled = { eye: [1.9, 2.85, 10.8] as Vec, target: [-0.25, 1.42, 0.5] as Vec };
 
 export type Plane = { width: number; height: number; left: number; top: number; boxWidth: number; boxHeight: number };
 export type Box = { left: number; top: number; width: number; height: number };
 export type Placement = { transform: string; grain: number; boxes: Box[] };
-export type View = { drift: number; flight: number; glow: number; lamp: number; sway: [number, number]; light: number[] };
+export type View = { drift: number; flight: number; glow: number; lamp: number; sway: [number, number]; light: number[]; pose: Pose };
 export type Scene = { plane: Plane; draw: (view: View) => Placement; stop: () => void };
+
+const lowCorner = ({ id, low }: Thing, shift: number): Vec => (id === founder.id ? [low[0] + shift, low[1], low[2]] : low);
+
+const unpack = ({ body }: Response) => new Response(body?.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 
 const fetchAll = async (signal: AbortSignal) => {
   const size = isCompact() ? "small" : "large";
@@ -29,7 +34,7 @@ const fetchAll = async (signal: AbortSignal) => {
   };
   const picture = async (name: string) => createImageBitmap(await (await load(name)).blob());
   return Promise.all([
-    load("machine.bin").then((response) => response.arrayBuffer()),
+    load("machine.bin").then(unpack),
     Promise.all(pictures.map((name) => picture(`${name}-${size}.webp`))),
   ]);
 };
@@ -107,7 +112,7 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
   [0, 1].forEach((slot) => gl.enableVertexAttribArray(slot));
 
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const slots = { camera: at("camera"), flight: at("flight"), moment: at("moment"), glow: at("glow"), lamp: at("lamp"), light: at("light") };
+  const slots = { camera: at("camera"), flight: at("flight"), moment: at("moment"), glow: at("glow"), lamp: at("lamp"), light: at("light"), hidden: at("hidden"), pose: at("pose") };
   gl.useProgram(program);
   gl.uniform1f(at("reach"), reach);
   pictures.forEach((name, slot) => {
@@ -120,6 +125,8 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
 
   const aspect = width / height;
   const distance = Math.max(1, 1.5 / aspect);
+  const steps = aspect < 1 ? founder.steps.tall : founder.steps.wide;
+  gl.uniform1f(at("steps"), steps);
   const sideways = aspect < 1 ? -0.2 : 0;
   const stand = ({ eye, target: aim }: typeof start) => {
     const [x, y, z] = mixVec(aim, eye, distance);
@@ -139,7 +146,8 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
 
   let moment = 0;
 
-  const draw = ({ drift, flight, glow, lamp, sway, light }: View): Placement => {
+  const draw = ({ drift, flight, glow, lamp, sway, light, pose }: View): Placement => {
+    const hidden = 1 - pose.out;
     const still = mixVec(first.eye, second.eye, drift);
     const eye: Vec = [still[0] + sway[0] * 0.55 * distance, still[1] - sway[1] * 0.3 * distance, still[2]];
     const aim = mixVec(first.target, second.target, drift);
@@ -154,6 +162,8 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
     gl.uniform1f(slots.glow, glow);
     gl.uniform1f(slots.lamp, lamp);
     gl.uniform1fv(slots.light, light);
+    gl.uniform1f(slots.hidden, hidden);
+    gl.uniform1fv(slots.pose, [pose.heading, pose.rise, pose.lean, ...pose.legs, ...pose.body, ...pose.head]);
     gl.uniform1f(slots.moment, (moment = (moment + 1) % 60));
     gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0);
 
@@ -163,7 +173,7 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
     const shrink = Math.hypot(flat[4], flat[5]);
     return {
       transform: `matrix3d(${flat.map((value) => value.toFixed(9)).join(",")})`,
-      boxes: things.map(({ low, high }) => boxAround(multiply(toPixels, camera), low, high)),
+      boxes: things.map((thing) => boxAround(multiply(toPixels, camera), lowCorner(thing, steps * hidden), thing.high)),
       grain: 2 ** Math.max(0, Math.ceil(Math.log2(0.9 / shrink))),
     };
   };
