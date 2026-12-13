@@ -3,7 +3,7 @@ import { defaultPattern, patternImage, presets } from "@/lib/pattern";
 import { useRef } from "react";
 import { useSystem } from "../system";
 
-const inks = [{ name: "Black", color: "#000000" }, ...projects.map(({ name, color }) => ({ name, color }))];
+const inks = [{ name: "Black", color: "#000000" }, { name: "Mustard", color: "#e0a81c" }, ...projects.map(({ name, color }) => ({ name, color }))];
 
 export function PatternEditor() {
   const { pattern, setPattern } = useSystem();

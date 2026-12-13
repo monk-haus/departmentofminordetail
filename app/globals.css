@@ -182,10 +182,6 @@ canvas {
   animation: cell-on 1ms both;
 }
 
-.boot-cell-last {
-  animation: cell-settle 440ms steps(1) both;
-}
-
 .boot-name {
   font-size: 20px;
 }
@@ -193,18 +189,6 @@ canvas {
 @keyframes cell-on {
   from {
     visibility: hidden;
-  }
-}
-
-@keyframes cell-settle {
-  0% {
-    translate: 16px 16px;
-  }
-  60% {
-    translate: 8px 8px;
-  }
-  100% {
-    translate: 0 0;
   }
 }
 
