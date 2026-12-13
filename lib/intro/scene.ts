@@ -7,6 +7,7 @@ export const screen = { width: 1.64, height: 1.23 };
 
 const screenCentre: Vec = [0, 1.98, 0.93];
 const fov = Math.PI / 6;
+const edition = 2;
 const reach = 24;
 const stride = 12;
 const pictures = ["machine", "objects", "desk", "wall"];
@@ -22,7 +23,7 @@ export type Scene = { plane: Plane; draw: (view: View) => Placement; stop: () =>
 const fetchAll = async (signal: AbortSignal) => {
   const size = isCompact() ? "small" : "large";
   const load = async (name: string) => {
-    const response = await fetch(`/intro/${name}`, { signal });
+    const response = await fetch(`/intro/${name}?edition=${edition}`, { signal });
     if (!response.ok) throw new Error("An intro file is missing");
     return response;
   };
