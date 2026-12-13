@@ -150,7 +150,7 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
     {
       label: "File",
       items: [
-        { label: "New message", run: () => open("contact") },
+        { label: "Contact", run: () => open("contact") },
         { label: "Open work", run: () => open("work") },
         { label: "Close window", hint: "Esc", rule: true, disabled: !front, run: () => dispatch({ type: "closeFront" }) },
         { label: "Close all", disabled: !front, run: () => dispatch({ type: "closeAll" }) },

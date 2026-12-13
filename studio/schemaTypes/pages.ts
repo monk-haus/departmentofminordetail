@@ -87,7 +87,7 @@ export const contactPage = defineType({
       name: "sections",
       title: "Sections",
       type: "array",
-      description: "The first section's text is the hint inside an empty message. The others appear below the message.",
+      description: "Shown below the email address in the Contact window.",
       of: [
         defineArrayMember({
           type: "object",

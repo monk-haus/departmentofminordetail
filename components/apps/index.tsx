@@ -18,7 +18,7 @@ const apps: Record<IconName | "missing", { title: string; w: number; h: number; 
   work: { title: "Work", w: 780, h: 620, Body: Work },
   studio: { title: "Studio", w: 560, h: 560, Body: Studio },
   services: { title: "What we do", w: 520, h: 440, Body: Services },
-  contact: { title: "New message", w: 540, h: 560, Body: Contact },
+  contact: { title: "Contact", w: 540, h: 640, Body: Contact },
   pattern: { title: "Pattern", w: 500, h: 470, Body: PatternEditor },
   game: { title: "Spot the detail", w: 420, h: 540, Body: Game },
   missing: { title: "Page not found", w: 460, h: 320, Body: Missing },
