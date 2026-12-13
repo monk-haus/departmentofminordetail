@@ -6,11 +6,11 @@ import { projects, settings } from "@/app/content";
 import { isCompact, prefersStill } from "@/lib/media";
 import { loadPattern, patternImage, savePattern, themeFor, type Pattern } from "@/lib/pattern";
 import { idAt, pageTitle, pathOf, projectId } from "@/lib/routes";
+import { loadSpots, saveSpots, type Spots } from "@/lib/spots";
 import { frontOf, iconColumn, menuHeight, windowsReducer, type Action, type Area, type Frame, type Win } from "@/lib/windows";
-import { AppBody, appIcons, appSize, appTitle } from "./apps";
+import { AppBody, appSize, appTitle } from "./apps";
+import { Icons } from "./Icons";
 import { MenuBar, type Menu } from "./MenuBar";
-import { OpenLink } from "./OpenLink";
-import { PixelIcon } from "./PixelIcon";
 import { SystemContext } from "./system";
 import { Window } from "./Window";
 
@@ -76,6 +76,8 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
   const [wins, setWins] = useState(() => openingWindows(start));
   const latest = useRef(wins);
   const [pattern, setPatternState] = useState(loadPattern);
+  const [spots, setSpots] = useState(loadSpots);
+  const latestSpots = useRef(spots);
   const trail = useRef<HTMLDivElement>(null);
   const front = frontOf(wins);
 
@@ -110,6 +112,12 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
       window.removeEventListener("popstate", onBack);
     };
   });
+
+  const placeIcons = (change: (spots: Spots) => Spots) => {
+    latestSpots.current = change(latestSpots.current);
+    setSpots(latestSpots.current);
+    saveSpots(latestSpots.current);
+  };
 
   const setPattern = (next: Pattern) => {
     setPatternState(next);
@@ -164,6 +172,7 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
       label: "Special",
       items: [
         { label: "Tidy windows", disabled: !front || isCompact(), run: () => dispatch({ type: "tidy", area: area() }) },
+        { label: "Tidy icons", disabled: Object.keys(spots).length === 0, run: () => placeIcons(() => ({})) },
         { label: "Sleep", rule: true, run: onSleep },
         { label: "Restart", run: onRestart },
       ],
@@ -176,14 +185,7 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
         <h1 className="unseen">{settings.title}</h1>
         <MenuBar menus={menus} onEmail={(from) => open("contact", from)} />
         <main className="surface">
-          <nav className="icons" aria-label="Desktop items">
-            {appIcons.map((icon) => (
-              <OpenLink key={icon} id={icon} className="icon">
-                <PixelIcon name={icon} />
-                <span className="icon-label">{appTitle(icon)}</span>
-              </OpenLink>
-            ))}
-          </nav>
+          <Icons spots={spots} onMove={(id, spot) => placeIcons((current) => ({ ...current, [id]: spot }))} />
           {wins.map((win) => (
             <Window
               key={win.id}

@@ -359,12 +359,28 @@ canvas {
   padding: 16px 8px;
 }
 
+.icon-spot {
+  width: 116px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.icons:has([data-dragging]) {
+  z-index: 9998;
+}
+
+.icon-spot[data-dragging] {
+  z-index: 1;
+}
+
 .icon {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: 116px;
+  width: 100%;
+  touch-action: none;
   padding: 4px 0;
 }
 
@@ -962,7 +978,7 @@ canvas {
     padding: 16px 8px max(20px, env(safe-area-inset-bottom));
   }
 
-  .icon {
+  .icon-spot {
     width: 100%;
   }
 
