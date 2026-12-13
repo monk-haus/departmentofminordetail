@@ -167,22 +167,84 @@ canvas {
   text-decoration: none;
 }
 
-.boot {
+.document p a {
+  color: inherit;
+}
+
+.glass {
   position: fixed;
   inset: 0;
-  width: 100%;
+  transform-origin: 0 0;
+}
+
+body:has(.glass[style]) .plain {
+  visibility: hidden;
+}
+
+.glass-edge,
+.boot {
+  position: absolute;
+  left: var(--glass-left, 0);
+  top: var(--glass-top, 0);
+  width: var(--glass-width, 100%);
+  height: var(--glass-height, 100%);
+}
+
+.glass-edge {
+  background-size: 16px 16px;
+  background-position: calc(var(--glass-left, 0px) * -1) 0;
+  image-rendering: pixelated;
+}
+
+.glass-menu {
+  height: 34px;
+  background: var(--paper);
+  border-bottom: var(--line);
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 20000;
+}
+
+.intro-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 350ms;
+}
+
+.intro-scene[data-ready] {
+  opacity: 1;
+}
+
+.boot {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 32px;
   background: var(--paper);
-  z-index: 1;
 }
 
 .boot-mark {
   display: grid;
   grid-template-columns: repeat(8, 16px);
+}
+
+.glass[style] .boot {
+  gap: 112px;
+}
+
+.glass[style] :is(.desktop, .glass-edge) {
+  background-size: calc(16px * var(--grain, 1)) calc(16px * var(--grain, 1));
+}
+
+.glass[style] .boot > span {
+  scale: 2;
 }
 
 .boot-cell {

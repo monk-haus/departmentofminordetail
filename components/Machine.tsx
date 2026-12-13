@@ -1,33 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Boot } from "./Boot";
 import { Desktop } from "./Desktop";
+import { GlassEdge } from "./GlassEdge";
+import { Intro } from "./Intro";
 import { Sleep } from "./Sleep";
 
-type Phase = "start" | "restart" | "on" | "sleep";
+type Phase = "waiting" | "filling" | "landing" | "on" | "sleep";
 
 export function Machine({ start, children }: { start: string; children: React.ReactNode }) {
-  const [phase, setPhase] = useState<Phase>("start");
+  const [phase, setPhase] = useState<Phase>("waiting");
   const [first, setFirst] = useState(start);
+  const [restarted, setRestarted] = useState(false);
+  const glass = useRef<HTMLDivElement>(null);
 
-  if (phase === "start" || phase === "restart") {
-    return (
-      <>
-        {phase === "start" && children}
-        <Boot key={phase} full={phase === "restart"} onDone={() => setPhase("on")} />
-      </>
-    );
-  }
+  const booting = phase === "waiting" || phase === "filling";
+  const starting = booting || phase === "landing";
 
   const restart = () => {
     setFirst("readme");
-    setPhase("restart");
+    setRestarted(true);
+    setPhase("waiting");
   };
 
   return (
     <>
-      <Desktop start={first} onRestart={restart} onSleep={() => setPhase("sleep")} asleep={phase === "sleep"} />
+      {booting && !restarted && children}
+      <div ref={glass} className="glass">
+        {booting && <Boot filling={phase === "filling"} />}
+        {phase === "landing" && <GlassEdge />}
+        {!booting && <Desktop start={first} onRestart={restart} onSleep={() => setPhase("sleep")} asleep={phase !== "on"} />}
+      </div>
+      {starting && (
+        <Intro full={restarted} glass={glass} onFill={() => setPhase("filling")} onLand={() => setPhase("landing")} onDone={() => setPhase("on")} />
+      )}
       {phase === "sleep" && <Sleep onWake={() => setPhase("on")} />}
     </>
   );
