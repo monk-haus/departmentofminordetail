@@ -6,6 +6,7 @@
   --quiet: #666666;
   --line: 2px solid var(--ink);
   --grey: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h2v2H0z'/%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E");
+  --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1z'/%3E%3C/svg%3E");
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='32' viewBox='0 0 11 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H7v1h1v2h1v2H6v-1H5v-2H4v1H3v1H2v1H0z'/%3E%3Cpath d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v2h1v2h1v1H6v-1H5v-2H4v-1H3v1H2v1H1z'/%3E%3C/svg%3E") 1 1, default;
   --hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M5 0h2v1h-2zM4 1h4v1h-4zM4 2h4v1h-4zM4 3h4v1h-4zM4 4h6v1h-6zM4 5h9v1h-9zM4 6h11v1h-11zM1 7h2v1h-2zM4 7h12v1h-12zM0 8h16v1h-16zM0 9h16v1h-16zM1 10h15v1h-15zM2 11h14v1h-14zM2 12h13v1h-13zM3 13h12v1h-12zM4 14h10v1h-10zM4 15h10v1h-10z'/%3E%3Cpath d='M5 0h2v1h-2zM4 1h1v1h-1zM7 1h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM7 4h3v1h-3zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h3v1h-3zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h2v1h-2zM1 7h2v1h-2zM4 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM3 8h2v1h-2zM7 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM15 10h1v1h-1zM2 11h1v1h-1zM15 11h1v1h-1zM2 12h1v1h-1zM14 12h1v1h-1zM3 13h1v1h-1zM14 13h1v1h-1zM4 14h1v1h-1zM13 14h1v1h-1zM4 15h10v1h-10z'/%3E%3C/svg%3E") 11 1, pointer;
   --hand-press: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M5 3h2v1h-2zM4 4h6v1h-6zM4 5h9v1h-9zM4 6h11v1h-11zM1 7h2v1h-2zM4 7h12v1h-12zM0 8h16v1h-16zM0 9h16v1h-16zM1 10h15v1h-15zM2 11h14v1h-14zM2 12h13v1h-13zM3 13h12v1h-12zM4 14h10v1h-10zM4 15h10v1h-10z'/%3E%3Cpath d='M5 3h2v1h-2zM4 4h1v1h-1zM7 4h3v1h-3zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h3v1h-3zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h2v1h-2zM1 7h2v1h-2zM4 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM3 8h2v1h-2zM7 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM15 10h1v1h-1zM2 11h1v1h-1zM15 11h1v1h-1zM2 12h1v1h-1zM14 12h1v1h-1zM3 13h1v1h-1zM14 13h1v1h-1zM4 14h1v1h-1zM13 14h1v1h-1zM4 15h10v1h-10z'/%3E%3C/svg%3E") 11 1, pointer;
@@ -419,6 +420,7 @@ canvas {
 }
 
 .title-bar {
+  --bar: var(--paper);
   flex: none;
   display: flex;
   align-items: center;
@@ -437,6 +439,7 @@ canvas {
 }
 
 .window[data-front] .title-bar {
+  --bar: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -444,8 +447,8 @@ canvas {
 .title-button {
   position: relative;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border: 2px solid currentColor;
 }
 
@@ -459,8 +462,24 @@ canvas {
   outline-color: currentColor;
 }
 
-.title-close:active {
+.title-close::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
   background: currentColor;
+  mask: var(--cross) center / 10px 10px no-repeat;
+}
+
+.title-button:active {
+  background: currentColor;
+}
+
+.title-button:active::after {
+  border-color: var(--bar);
+}
+
+.title-close:active::after {
+  background: var(--bar);
 }
 
 .title-zoom::after {
@@ -956,6 +975,14 @@ canvas {
 
   .title-button:hover {
     background: currentColor;
+  }
+
+  .title-button:hover::after {
+    border-color: var(--bar);
+  }
+
+  .title-close:hover::after {
+    background: var(--bar);
   }
 }
 
