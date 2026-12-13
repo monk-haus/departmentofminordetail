@@ -4,16 +4,19 @@ layout(location=1) in vec2 spot;
 uniform mat4 camera;
 uniform float reach;
 out vec2 bakedSpot;
+out vec3 point;
 flat out int part;
 void main() {
   bakedSpot = spot;
   part = int(round(place.w * 32767.0));
-  gl_Position = camera * vec4(place.xyz * reach, 1.0);
+  point = place.xyz * reach;
+  gl_Position = camera * vec4(point, 1.0);
 }`;
 
 export const fragment = `#version 300 es
 precision highp float;
 in vec2 bakedSpot;
+in vec3 point;
 flat in int part;
 uniform sampler2D machine;
 uniform sampler2D objects;
@@ -21,6 +24,8 @@ uniform sampler2D desk;
 uniform sampler2D wall;
 uniform float flight;
 uniform float moment;
+uniform float glow;
+uniform float lamp;
 out vec4 color;
 
 float noise(vec2 cell) {
@@ -42,5 +47,11 @@ void main() {
     return;
   }
   vec3 lit = part == 0 ? onMachine : part == 2 ? onObjects : part == 3 ? onWall : onDesk;
+  if (part == 0) {
+    bool besideScreen = point.z > 0.9 && point.z < 1.095 && abs(point.x) < 1.03 && abs(point.y - 1.98) < 0.83;
+    if (besideScreen) lit *= mix(vec3(0.3, 0.26, 0.2), vec3(1.0), glow);
+    bool onLamp = point.z > 1.09 && abs(point.x - 1.06) < 0.034 && abs(point.y - 0.72) < 0.024;
+    if (onLamp) lit *= mix(vec3(0.12, 0.17, 0.1), vec3(1.0), lamp);
+  }
   color = vec4(lit + (noise(gl_FragCoord.xy) - 0.5) * 0.022, 1.0);
 }`;

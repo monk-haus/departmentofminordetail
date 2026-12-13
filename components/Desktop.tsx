@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { projects, settings } from "@/app/content";
 import { isCompact, prefersStill } from "@/lib/media";
+import { boxOf, traceOutline } from "@/lib/outline";
 import { loadPattern, patternImage, savePattern, themeFor, type Pattern } from "@/lib/pattern";
 import { idAt, pageTitle, pathOf, projectId } from "@/lib/routes";
 import { loadSpots, saveSpots, type Spots } from "@/lib/spots";
@@ -70,9 +71,14 @@ const showAddress = (wins: Win[], added: boolean) => {
   document.title = pageTitle(id);
 };
 
-type Props = { start: string; onRestart: () => void; onSleep: () => void; asleep: boolean };
+const iconFor = (id: string) => {
+  const icon = document.querySelector(`.icon-spot[data-id="${id.split(":")[0]}"] .icon`) ?? document.querySelector('.icon-spot[data-id="work"] .icon');
+  return icon && boxOf(icon);
+};
 
-export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
+type Props = { start: string; onRestart: () => void; onSleep: () => void; onShutDown: () => void; asleep: boolean };
+
+export function Desktop({ start, onRestart, onSleep, onShutDown, asleep }: Props) {
   const [wins, setWins] = useState(() => openingWindows(start));
   const latest = useRef(wins);
   const [pattern, setPatternState] = useState(loadPattern);
@@ -94,6 +100,35 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
     if (change(action)) showAddress(latest.current, action.type === "open" && !known);
   };
 
+  const trace = async (from: Frame | null, to: Frame | null) => {
+    if (!trail.current || !from || !to || prefersStill() || isCompact()) return;
+    await traceOutline(trail.current, from, to);
+  };
+
+  const close = (win: Win) => {
+    const home = iconFor(win.id);
+    dispatch({ type: "close", id: win.id });
+    trace(win.frame, home);
+  };
+
+  const closeFront = () => {
+    const win = frontOf(latest.current);
+    if (win) close(win);
+  };
+
+  const closeAll = () => {
+    const closing = latest.current;
+    dispatch({ type: "closeAll" });
+    closing.forEach((win) => trace(win.frame, iconFor(win.id)));
+  };
+
+  const zoom = async (id: string) => {
+    const action: Action = { type: "zoom", id, area: area() };
+    const frameIn = (wins: Win[]) => wins.find((win) => win.id === id)?.frame ?? null;
+    await trace(frameIn(latest.current), frameIn(windowsReducer(latest.current, action)));
+    dispatch(action);
+  };
+
   useMountEffect(() => {
     const onBack = () => {
       const id = idAt(window.location.pathname);
@@ -103,7 +138,7 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
       document.title = pageTitle(id);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") dispatch({ type: "closeFront" });
+      if (event.key === "Escape") closeFront();
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("popstate", onBack);
@@ -124,23 +159,11 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
     savePattern(next);
   };
 
-  const open = (id: string, from?: Element | null) => {
-    const frame = wins.find((win) => win.id === id)?.frame ?? fit(id, wins.length);
-    const show = () => dispatch({ type: "open", id, frame });
-    const element = trail.current;
-    if (!from || !element || prefersStill() || isCompact() || wins.some((win) => win.id === id)) return show();
-    const origin = from.getBoundingClientRect();
-    element.hidden = false;
-    element.animate(
-      [
-        { left: `${origin.x}px`, top: `${origin.y}px`, width: `${origin.width}px`, height: `${origin.height}px` },
-        { left: `${frame.x}px`, top: `${frame.y}px`, width: `${frame.w}px`, height: `${frame.h}px` },
-      ],
-      { duration: 190, easing: "steps(7, jump-none)" },
-    ).onfinish = () => {
-      element.hidden = true;
-      show();
-    };
+  const open = async (id: string, from?: Element | null) => {
+    const shown = latest.current.find((win) => win.id === id);
+    const frame = shown?.frame ?? fit(id, latest.current.length);
+    if (!shown) await trace(from ? boxOf(from) : iconFor(id), frame);
+    dispatch({ type: "open", id, frame });
   };
 
   const menus: Menu[] = [
@@ -160,8 +183,8 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
       items: [
         { label: "Contact", run: () => open("contact") },
         { label: "Open work", run: () => open("work") },
-        { label: "Close window", hint: "Esc", rule: true, disabled: !front, run: () => dispatch({ type: "closeFront" }) },
-        { label: "Close all", disabled: !front, run: () => dispatch({ type: "closeAll" }) },
+        { label: "Close window", hint: "Esc", rule: true, disabled: !front, run: closeFront },
+        { label: "Close all", disabled: !front, run: closeAll },
       ],
     },
     {
@@ -175,6 +198,7 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
         { label: "Tidy icons", disabled: Object.keys(spots).length === 0, run: () => placeIcons(() => ({})) },
         { label: "Sleep", rule: true, run: onSleep },
         { label: "Restart", run: onRestart },
+        { label: "Shut down", run: onShutDown },
       ],
     },
   ];
@@ -193,15 +217,15 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
               title={appTitle(win.id)}
               front={win.id === front?.id}
               onFocus={() => dispatch({ type: "focus", id: win.id })}
-              onClose={() => dispatch({ type: "close", id: win.id })}
-              onZoom={() => dispatch({ type: "zoom", id: win.id, area: area() })}
+              onClose={() => close(win)}
+              onZoom={() => zoom(win.id)}
               onPlace={(frame) => dispatch({ type: "place", id: win.id, frame })}
             >
               <AppBody id={win.id} active={win.id === front?.id && !asleep} />
             </Window>
           ))}
         </main>
-        <div ref={trail} className="outline" hidden />
+        <div ref={trail} />
       </div>
     </SystemContext>
   );

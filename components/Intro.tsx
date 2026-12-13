@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { settings } from "@/app/content";
 import { useMountEffect } from "@/hooks/useMountEffect";
+import { onAnyKey } from "@/lib/keys";
 import { prefersStill } from "@/lib/media";
 import { fillTime } from "./Boot";
 
@@ -54,13 +55,12 @@ export function Intro({ full, glass, onFill, onLand, onDone }: Props) {
 
     const begin = async () => {
       if (!canvas.current || !glass.current) return;
-      const [{ createScene }, { fitGlass, play }] = await Promise.all([import("@/lib/intro/scene"), import("@/lib/intro/play")]);
+      const [{ createScene }, { start }] = await Promise.all([import("@/lib/intro/scene"), import("@/lib/intro/play")]);
       const scene = await createScene(canvas.current, loading.signal);
       clearTimeout(slow);
       if (left || loading.signal.aborted) throw new Error("The intro took too long");
-      fitGlass(glass.current, scene.plane);
       canvas.current.dataset.ready = "";
-      const cancel = play(scene, glass.current, { fillTime, onFill, onLand, onDone: finish });
+      const cancel = start(scene, glass.current, { fillTime, onFill, onLand, onDone: finish });
       halt = () => {
         cancel();
         scene.stop();
@@ -75,7 +75,7 @@ export function Intro({ full, glass, onFill, onLand, onDone }: Props) {
     };
 
     begin().catch(beginFlat);
-    window.addEventListener("keydown", finish);
+    const release = onAnyKey(finish);
     window.addEventListener("resize", finish);
 
     return () => {
@@ -83,7 +83,7 @@ export function Intro({ full, glass, onFill, onLand, onDone }: Props) {
       clearTimeout(slow);
       loading.abort();
       halt();
-      window.removeEventListener("keydown", finish);
+      release();
       window.removeEventListener("resize", finish);
     };
   });

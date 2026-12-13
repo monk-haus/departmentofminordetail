@@ -272,6 +272,40 @@ body:has(.glass[style]) .plain {
   z-index: 20000;
 }
 
+.saver {
+  position: absolute;
+  left: var(--glass-left, 0);
+  top: var(--glass-top, 0);
+  width: var(--glass-width, 100%);
+  height: var(--glass-height, 100%);
+  overflow: hidden;
+  background: var(--ink);
+  z-index: 20000;
+}
+
+.saver[data-off]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  animation: switch-off 260ms both;
+}
+
+.saver .sleep-down::after {
+  scale: 2.5;
+  transform-origin: 100% 100%;
+}
+
+@keyframes switch-off {
+  45% {
+    transform: scale(1, 0.008);
+  }
+
+  100% {
+    transform: scale(0, 0.008);
+  }
+}
+
 .sleep-across,
 .sleep-down {
   position: absolute;

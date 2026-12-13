@@ -14,7 +14,8 @@ const settled = { eye: [1.7, 2.75, 10.4] as Vec, target: [-0.7, 1.6, 0.5] as Vec
 
 export type Plane = { width: number; height: number; left: number; top: number; boxWidth: number; boxHeight: number };
 export type Placement = { transform: string; grain: number };
-export type Scene = { plane: Plane; draw: (drift: number, flight: number) => Placement; stop: () => void };
+export type View = { drift: number; flight: number; glow: number; lamp: number };
+export type Scene = { plane: Plane; draw: (view: View) => Placement; stop: () => void };
 
 const fetchAll = async (signal: AbortSignal) => {
   const size = isCompact() ? "small" : "large";
@@ -90,7 +91,7 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
   [0, 1].forEach((slot) => gl.enableVertexAttribArray(slot));
 
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const slots = { camera: at("camera"), flight: at("flight"), moment: at("moment") };
+  const slots = { camera: at("camera"), flight: at("flight"), moment: at("moment"), glow: at("glow"), lamp: at("lamp") };
   gl.useProgram(program);
   gl.uniform1f(at("reach"), reach);
   pictures.forEach((name, slot) => {
@@ -122,7 +123,7 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
 
   let moment = 0;
 
-  const draw = (drift: number, flight: number): Placement => {
+  const draw = ({ drift, flight, glow, lamp }: View): Placement => {
     const eye = mixVec(first.eye, second.eye, drift);
     const aim = mixVec(first.target, second.target, drift);
     const turn = 1 - (1 - flight) ** 2;
@@ -133,6 +134,8 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(slots.camera, false, camera);
     gl.uniform1f(slots.flight, flight);
+    gl.uniform1f(slots.glow, glow);
+    gl.uniform1f(slots.lamp, lamp);
     gl.uniform1f(slots.moment, (moment = (moment + 1) % 60));
     gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0);
 
@@ -142,7 +145,7 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
     const shrink = Math.hypot(flat[4], flat[5]);
     return {
       transform: `matrix3d(${flat.map((value) => value.toFixed(9)).join(",")})`,
-      grain: 2 ** Math.max(0, Math.round(Math.log2(1 / shrink))),
+      grain: 2 ** Math.max(0, Math.ceil(Math.log2(0.9 / shrink))),
     };
   };
 

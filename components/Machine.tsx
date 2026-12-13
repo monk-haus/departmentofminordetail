@@ -1,41 +1,75 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Away, type Rest } from "./Away";
 import { Boot } from "./Boot";
 import { Desktop } from "./Desktop";
 import { GlassEdge } from "./GlassEdge";
 import { Intro } from "./Intro";
-import { Sleep } from "./Sleep";
+import { Drifter } from "./Sleep";
 
-type Phase = "waiting" | "filling" | "landing" | "on" | "sleep";
+type Phase = "waiting" | "filling" | "landing" | "on" | "leaving" | "resting" | "waking";
 
 export function Machine({ start, children }: { start: string; children: React.ReactNode }) {
   const [phase, setPhase] = useState<Phase>("waiting");
   const [first, setFirst] = useState(start);
   const [restarted, setRestarted] = useState(false);
+  const [rest, setRest] = useState<Rest | null>(null);
   const glass = useRef<HTMLDivElement>(null);
 
   const booting = phase === "waiting" || phase === "filling";
   const starting = booting || phase === "landing";
+  const switchedOff = phase === "resting" && rest === "off";
 
-  const restart = () => {
+  const startAgain = () => {
     setFirst("readme");
     setRestarted(true);
     setPhase("waiting");
   };
+
+  const restart = () => {
+    setRest(null);
+    startAgain();
+  };
+
+  const goAway = (next: Rest) => {
+    setRest(next);
+    setPhase("leaving");
+  };
+
+  const arrive = () => {
+    setRest(null);
+    setPhase("on");
+  };
+
+  const cues = { onFill: () => setPhase("filling"), onLand: () => setPhase("landing"), onDone: arrive };
 
   return (
     <>
       {booting && !restarted && children}
       <div ref={glass} className="glass">
         {booting && <Boot filling={phase === "filling"} />}
-        {phase === "landing" && <GlassEdge />}
-        {!booting && <Desktop start={first} onRestart={restart} onSleep={() => setPhase("sleep")} asleep={phase !== "on"} />}
+        {!booting && phase !== "on" && <GlassEdge />}
+        {!booting && !switchedOff && (
+          <Desktop start={first} onRestart={restart} onSleep={() => goAway("sleep")} onShutDown={() => goAway("off")} asleep={phase !== "on"} />
+        )}
+        {phase === "resting" && (
+          <div className="saver" data-off={switchedOff ? "" : undefined}>
+            {!switchedOff && <Drifter />}
+          </div>
+        )}
       </div>
-      {starting && (
-        <Intro full={restarted} glass={glass} onFill={() => setPhase("filling")} onLand={() => setPhase("landing")} onDone={() => setPhase("on")} />
+      {starting && !rest && <Intro full={restarted} glass={glass} {...cues} />}
+      {rest && (
+        <Away
+          rest={rest}
+          glass={glass}
+          onAway={() => setPhase("resting")}
+          onWake={rest === "off" ? startAgain : () => setPhase("waking")}
+          onRestart={restart}
+          {...cues}
+        />
       )}
-      {phase === "sleep" && <Sleep onWake={() => setPhase("on")} />}
     </>
   );
 }
