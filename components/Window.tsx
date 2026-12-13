@@ -18,6 +18,12 @@ type Drag = { mode: "move" | "size"; startX: number; startY: number; frame: Fram
 
 const smallest = { w: 280, h: 200 };
 
+const keepTextUnselected = (event: React.MouseEvent<HTMLElement>) => {
+  if ((event.target as Element).closest("button")) return;
+  event.preventDefault();
+  event.currentTarget.closest<HTMLElement>(".window")?.focus({ preventScroll: true });
+};
+
 export function Window({ win, title, front, onFocus, onClose, onZoom, onPlace, children }: Props) {
   const outline = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -80,6 +86,7 @@ export function Window({ win, title, front, onFocus, onClose, onZoom, onPlace, c
       >
         <header
           className="title-bar"
+          onMouseDown={keepTextUnselected}
           onPointerDown={(event) => start("move", event)}
           onPointerMove={move}
           onPointerUp={end}
@@ -93,6 +100,7 @@ export function Window({ win, title, front, onFocus, onClose, onZoom, onPlace, c
         <div className="window-body">{children}</div>
         <div
           className="grip"
+          onMouseDown={keepTextUnselected}
           onPointerDown={(event) => start("size", event)}
           onPointerMove={move}
           onPointerUp={end}

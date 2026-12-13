@@ -70,6 +70,7 @@ button:disabled,
 button,
 summary,
 .title-bar,
+.grip,
 .icon {
   user-select: none;
   -webkit-user-select: none;
