@@ -210,6 +210,80 @@ body:has(.glass[style]) .plain {
   z-index: 20000;
 }
 
+.intro-enter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.things {
+  visibility: hidden;
+}
+
+.intro-scene[data-ready] ~ .things[data-near] {
+  visibility: visible;
+}
+
+.thing {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.thing::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, 100% - 48px) min(0px, (100% - 48px) / 2) 0;
+}
+
+.thing[data-thing="contact"] {
+  z-index: 1;
+}
+
+.thing[data-thing="work"] {
+  z-index: 2;
+}
+
+.thing:is([data-thing="work"], [data-thing="game"])::before {
+  top: 0;
+  bottom: min(0px, 100% - 48px);
+}
+
+.thing:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 8px;
+}
+
+.thing-name {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--paper);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.thing:focus-visible .thing-name {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .thing:hover .thing-name {
+    opacity: 1;
+  }
+}
+
+.intro-hint {
+  position: absolute;
+  inset: auto 24px max(32px, env(safe-area-inset-bottom));
+  color: var(--paper);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
 .intro-scene {
   position: absolute;
   top: 0;

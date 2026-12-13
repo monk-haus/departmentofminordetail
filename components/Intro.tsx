@@ -6,6 +6,7 @@ import { useMountEffect } from "@/hooks/useMountEffect";
 import { onAnyKey } from "@/lib/keys";
 import { prefersStill } from "@/lib/media";
 import { fillTime } from "./Boot";
+import { Desk } from "./Desk";
 
 const seenKey = "minor-detail-started";
 const patience = 4000;
@@ -31,10 +32,18 @@ type Props = {
   onFill: () => void;
   onLand: () => void;
   onDone: () => void;
+  onPick: (id: string) => void;
 };
 
-export function Intro({ full, glass, onFill, onLand, onDone }: Props) {
+export function Intro({ full, glass, onFill, onLand, onDone, onPick }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const objects = useRef<HTMLDivElement>(null);
+  const hurried = useRef(false);
+
+  const pick = (id: string) => {
+    hurried.current = true;
+    onPick(id);
+  };
 
   const finish = () => {
     rememberStart();
@@ -54,13 +63,13 @@ export function Intro({ full, glass, onFill, onLand, onDone }: Props) {
     let halt = () => {};
 
     const begin = async () => {
-      if (!canvas.current || !glass.current) return;
+      if (!canvas.current || !glass.current || !objects.current) return;
       const [{ createScene }, { start }] = await Promise.all([import("@/lib/intro/scene"), import("@/lib/intro/play")]);
       const scene = await createScene(canvas.current, loading.signal);
       clearTimeout(slow);
       if (left || loading.signal.aborted) throw new Error("The intro took too long");
       canvas.current.dataset.ready = "";
-      const cancel = start(scene, glass.current, { fillTime, onFill, onLand, onDone: finish });
+      const cancel = start({ scene, glass: glass.current, objects: objects.current }, { fillTime, hurried: () => hurried.current, onFill, onLand, onDone: finish });
       halt = () => {
         cancel();
         scene.stop();
@@ -88,9 +97,5 @@ export function Intro({ full, glass, onFill, onLand, onDone }: Props) {
     };
   });
 
-  return (
-    <button type="button" className="intro" onClick={finish} aria-label={`${settings.title} is starting. Skip`}>
-      <canvas ref={canvas} className="intro-scene" aria-hidden="true" />
-    </button>
-  );
+  return <Desk canvas={canvas} objects={objects} label={`${settings.title} is starting. Skip`} onEnter={finish} onPick={pick} />;
 }

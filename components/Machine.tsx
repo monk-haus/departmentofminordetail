@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { showAddress } from "@/lib/address";
 import { Away, type Rest } from "./Away";
 import { Boot } from "./Boot";
-import { Desktop } from "./Desktop";
+import { Desktop, type Remote } from "./Desktop";
 import { GlassEdge } from "./GlassEdge";
 import { Intro } from "./Intro";
 import { Drifter } from "./Sleep";
@@ -16,6 +17,7 @@ export function Machine({ start, children }: { start: string; children: React.Re
   const [restarted, setRestarted] = useState(false);
   const [rest, setRest] = useState<Rest | null>(null);
   const glass = useRef<HTMLDivElement>(null);
+  const remote = useRef<Remote>(null);
 
   const booting = phase === "waiting" || phase === "filling";
   const starting = booting || phase === "landing";
@@ -42,7 +44,13 @@ export function Machine({ start, children }: { start: string; children: React.Re
     setPhase("on");
   };
 
-  const cues = { onFill: () => setPhase("filling"), onLand: () => setPhase("landing"), onDone: arrive };
+  const pick = (id: string) => {
+    if (remote.current && rest !== "off") return remote.current.show(id);
+    setFirst(id);
+    showAddress(id, true);
+  };
+
+  const cues = { onPick: pick, onFill: () => setPhase("filling"), onLand: () => setPhase("landing"), onDone: arrive };
 
   return (
     <>
@@ -51,7 +59,7 @@ export function Machine({ start, children }: { start: string; children: React.Re
         {booting && <Boot filling={phase === "filling"} />}
         {!booting && phase !== "on" && <GlassEdge />}
         {!booting && !switchedOff && (
-          <Desktop start={first} onRestart={restart} onSleep={() => goAway("sleep")} onShutDown={() => goAway("off")} asleep={phase !== "on"} />
+          <Desktop remote={remote} start={first} onRestart={restart} onSleep={() => goAway("sleep")} onShutDown={() => goAway("off")} asleep={phase !== "on"} />
         )}
         {phase === "resting" && (
           <div className="saver" data-off={switchedOff ? "" : undefined}>

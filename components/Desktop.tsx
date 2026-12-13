@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState } from "react";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { projects, settings } from "@/app/content";
+import { showAddress } from "@/lib/address";
 import { isCompact, prefersStill } from "@/lib/media";
 import { boxOf, traceOutline } from "@/lib/outline";
 import { loadPattern, patternImage, savePattern, themeFor, type Pattern } from "@/lib/pattern";
-import { idAt, pageTitle, pathOf, projectId } from "@/lib/routes";
+import { idAt, pageTitle, projectId } from "@/lib/routes";
 import { loadSpots, saveSpots, type Spots } from "@/lib/spots";
 import { frontOf, iconColumn, menuHeight, windowsReducer, type Action, type Area, type Frame, type Win } from "@/lib/windows";
 import { AppBody, appSize, appTitle } from "./apps";
@@ -63,22 +64,16 @@ const openingWindows = (start: string): Win[] => {
   return [{ id: "work", frame: fit("work", 2), restore: null, z: 1 }, first];
 };
 
-const showAddress = (wins: Win[], added: boolean) => {
-  const id = frontOf(wins)?.id ?? "readme";
-  if (id === "missing") return;
-  const path = pathOf(id) ?? "/";
-  if (path !== window.location.pathname) window.history[added ? "pushState" : "replaceState"](null, "", path);
-  document.title = pageTitle(id);
-};
-
 const iconFor = (id: string) => {
   const icon = document.querySelector(`.icon-spot[data-id="${id.split(":")[0]}"] .icon`) ?? document.querySelector('.icon-spot[data-id="work"] .icon');
   return icon && boxOf(icon);
 };
 
-type Props = { start: string; onRestart: () => void; onSleep: () => void; onShutDown: () => void; asleep: boolean };
+export type Remote = { show: (id: string) => void };
 
-export function Desktop({ start, onRestart, onSleep, onShutDown, asleep }: Props) {
+type Props = { start: string; remote: React.Ref<Remote>; onRestart: () => void; onSleep: () => void; onShutDown: () => void; asleep: boolean };
+
+export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep }: Props) {
   const [wins, setWins] = useState(() => openingWindows(start));
   const latest = useRef(wins);
   const [pattern, setPatternState] = useState(loadPattern);
@@ -97,7 +92,7 @@ export function Desktop({ start, onRestart, onSleep, onShutDown, asleep }: Props
 
   const dispatch = (action: Action) => {
     const known = latest.current.some((win) => "id" in action && win.id === action.id);
-    if (change(action)) showAddress(latest.current, action.type === "open" && !known);
+    if (change(action)) showAddress(frontOf(latest.current)?.id ?? "readme", action.type === "open" && !known);
   };
 
   const trace = async (from: Frame | null, to: Frame | null) => {
@@ -165,6 +160,10 @@ export function Desktop({ start, onRestart, onSleep, onShutDown, asleep }: Props
     if (!shown) await trace(from ? boxOf(from) : iconFor(id), frame);
     dispatch({ type: "open", id, frame });
   };
+
+  useImperativeHandle(remote, () => ({
+    show: (id) => dispatch({ type: "open", id, frame: fit(id, latest.current.length) }),
+  }));
 
   const menus: Menu[] = [
     {
