@@ -1,17 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Pixel } from "next/font/google";
+import localFont from "next/font/local";
 import { StructuredData } from "@/components/StructuredData";
 import { settings, siteUrl } from "./content";
 import { graph, organization, website } from "./schema";
 import { shareImage } from "./seo";
 import "./globals.css";
 
-const pixel = Geist_Pixel({
-  weight: "400",
-  variable: "--font-pixel",
-  subsets: ["latin", "latin-ext"],
-  adjustFontFallback: false,
-});
+const pixel = localFont({ src: "./fonts/MSW98UI-Regular.woff2", variable: "--font-pixel", weight: "400" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
