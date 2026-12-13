@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { projects, settings } from "@/app/content";
 import { isCompact, prefersStill } from "@/lib/media";
-import { loadPattern, patternImage, savePattern, type Pattern } from "@/lib/pattern";
+import { loadPattern, patternImage, savePattern, themeFor, type Pattern } from "@/lib/pattern";
 import { idAt, pageTitle, pathOf, projectId } from "@/lib/routes";
 import { frontOf, iconColumn, menuHeight, windowsReducer, type Action, type Area, type Frame, type Win } from "@/lib/windows";
 import { AppBody, appIcons, appSize, appTitle } from "./apps";
@@ -172,7 +172,7 @@ export function Desktop({ start, onRestart, onSleep, asleep }: Props) {
 
   return (
     <SystemContext value={{ open, pattern, setPattern }}>
-      <div className="desktop" style={{ backgroundImage: patternImage(pattern) }} inert={asleep}>
+      <div className="desktop" style={{ ...themeFor(pattern.color), backgroundColor: pattern.color, backgroundImage: patternImage(pattern) }} inert={asleep}>
         <h1 className="unseen">{settings.title}</h1>
         <MenuBar menus={menus} onEmail={(from) => open("contact", from)} />
         <main className="surface">

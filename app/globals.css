@@ -1,6 +1,8 @@
 :root {
   --ink: #000000;
   --paper: #ffffff;
+  --accent: #000000;
+  --on-accent: #ffffff;
   --quiet: #666666;
   --line: 2px solid var(--ink);
   --grey: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h2v2H0z'/%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E");
@@ -98,8 +100,8 @@ canvas {
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .unseen {
@@ -114,6 +116,11 @@ canvas {
   display: block;
   width: 12px;
   height: 12px;
+  background: var(--accent);
+}
+
+.menu-title[aria-expanded="true"] .mark,
+.menu-title:active .mark {
   background: currentColor;
 }
 
@@ -286,8 +293,8 @@ canvas {
 
 .menu-title[aria-expanded="true"],
 .menu-title:active {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .menu-list {
@@ -324,8 +331,8 @@ canvas {
 }
 
 .menu-item:not(:disabled):is(:hover, :focus-visible, :active) {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .menu-email {
@@ -374,8 +381,8 @@ canvas {
 }
 
 .icon:is(:focus-visible, :active) .icon-label {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .icon:is(:focus-visible, :active) .pixel-icon {
@@ -414,8 +421,8 @@ canvas {
 }
 
 .window[data-front] .title-bar {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .title-button {
@@ -474,7 +481,7 @@ canvas {
   content: "";
   position: absolute;
   inset: 4px;
-  background: var(--ink);
+  background: var(--accent);
 }
 
 .outline {
@@ -545,8 +552,8 @@ canvas {
 }
 
 .switch button:is([aria-pressed="true"], :active) {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .button {
@@ -564,8 +571,8 @@ canvas {
 
 .button-main,
 .button:not(:disabled):active {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .button-main:active {
@@ -642,8 +649,8 @@ canvas {
 }
 
 .picture:is(:focus-visible, :active) .picture-name {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .dithered {
@@ -695,8 +702,8 @@ canvas {
 
 .list-row:is(:focus-visible, :active) {
   outline: 0;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .trash-note {
@@ -778,7 +785,7 @@ canvas {
 }
 
 .services details[open] summary::before {
-  background: var(--ink);
+  background: var(--accent);
 }
 
 .services p {
@@ -842,24 +849,24 @@ canvas {
 }
 
 .presets,
-.inks {
+.colors {
   display: grid;
   grid-template-columns: repeat(4, 38px);
   gap: 8px;
 }
 
 .presets button,
-.inks button {
+.colors button {
   height: 38px;
   border: var(--line);
 }
 
-.inks button {
+.colors button {
   height: 26px;
 }
 
 .presets button[aria-pressed="true"],
-.inks button[aria-pressed="true"] {
+.colors button[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
 }
 
@@ -894,7 +901,7 @@ canvas {
 .game-board span {
   width: 56%;
   height: 56%;
-  background: var(--ink);
+  background: var(--accent);
 }
 
 .game-board[data-over] span {
@@ -902,7 +909,7 @@ canvas {
 }
 
 .game-board button[data-odd] span {
-  background: var(--ink);
+  background: var(--accent);
 }
 
 .game-foot {
@@ -922,8 +929,8 @@ canvas {
   .icon:hover .icon-label,
   .list-row:hover,
   .button:not(:disabled):hover {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   .button-main:not(:disabled):hover {

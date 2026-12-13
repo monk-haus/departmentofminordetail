@@ -1,9 +1,9 @@
 import { projects } from "@/app/content";
-import { defaultPattern, patternImage, presets } from "@/lib/pattern";
+import { defaultPattern, inkOn, patternImage, presets } from "@/lib/pattern";
 import { useRef } from "react";
 import { useSystem } from "../system";
 
-const inks = [{ name: "Black", color: "#000000" }, { name: "Mustard", color: "#e0a81c" }, ...projects.map(({ name, color }) => ({ name, color }))];
+const colors = [{ name: "White", color: "#ffffff" }, { name: "Mustard", color: "#e0a81c" }, ...projects.map(({ name, color }) => ({ name, color }))];
 
 export function PatternEditor() {
   const { pattern, setPattern } = useSystem();
@@ -20,9 +20,9 @@ export function PatternEditor() {
 
   return (
     <div className="document scroll pattern-editor">
-      <p>Click the squares to draw your own desktop. It will be here when you come back.</p>
+      <p>Pick a colour, then click the squares to draw your own desktop. It will be here when you come back.</p>
       <div className="pattern-work">
-        <div className="pattern-grid" role="group" aria-label="Pattern squares" style={{ color: pattern.ink }}>
+        <div className="pattern-grid" role="group" aria-label="Pattern squares" style={{ color: inkOn(pattern.color), backgroundColor: pattern.color }}>
           {[...pattern.bits].map((bit, index) => (
             <button
               key={index}
@@ -46,21 +46,21 @@ export function PatternEditor() {
                 type="button"
                 aria-label={preset.name}
                 aria-pressed={preset.bits === pattern.bits}
-                style={{ backgroundImage: patternImage({ ...pattern, bits: preset.bits }) }}
+                style={{ backgroundColor: pattern.color, backgroundImage: patternImage({ ...pattern, bits: preset.bits }) }}
                 onClick={() => setPattern({ ...pattern, bits: preset.bits })}
               />
             ))}
           </div>
-          <div className="inks" role="group" aria-label="Colour">
-            {inks.map((ink) => (
+          <div className="colors" role="group" aria-label="Colour">
+            {colors.map((option) => (
               <button
-                key={ink.name}
+                key={option.name}
                 type="button"
-                aria-label={ink.name}
-                title={ink.name}
-                aria-pressed={ink.color === pattern.ink}
-                style={{ backgroundColor: ink.color }}
-                onClick={() => setPattern({ ...pattern, ink: ink.color })}
+                aria-label={option.name}
+                title={option.name}
+                aria-pressed={option.color === pattern.color}
+                style={{ backgroundColor: option.color }}
+                onClick={() => setPattern({ ...pattern, color: option.color })}
               />
             ))}
           </div>
