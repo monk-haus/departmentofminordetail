@@ -4,10 +4,11 @@ import { followHand, type Hand } from "./hand";
 import type { Plane, Scene, View } from "./scene";
 
 const pause = 250;
+const nowhere = 'path("M0 0")';
 const flightTime = 1400;
 const powerTime = 220;
 
-export type Stage = { scene: Scene; glass: HTMLElement; objects: HTMLElement };
+export type Stage = { scene: Scene; glass: HTMLElement; objects: HTMLElement; computer: HTMLElement };
 
 const ease = (amount: number) => (amount < 0.5 ? 8 * amount ** 4 : 1 - (2 - 2 * amount) ** 4 / 2);
 
@@ -22,7 +23,7 @@ const fitGlass = (glass: HTMLElement, { left, top, boxWidth, boxHeight }: Plane)
 
 type Moment = Pick<View, "drift" | "flight" | "glow" | "lamp">;
 
-const openStage = ({ scene, glass, objects }: Stage, step: (passed: number, hand: Hand) => Moment | null) => {
+const openStage = ({ scene, glass, objects, computer }: Stage, step: (passed: number, hand: Hand) => Moment | null) => {
   const hand = followHand(objects);
   const sway = { x: 0, y: 0 };
   const walker = createWalker((strength) => play("step", strength));
@@ -60,17 +61,19 @@ const openStage = ({ scene, glass, objects }: Stage, step: (passed: number, hand
     const key = [moment.drift, moment.flight, moment.glow, moment.lamp, sway.x, sway.y, ...light, ...Object.values(walker.pose).flat()].map((value) => value.toFixed(4)).join();
     if (key === shown) return;
     shown = key;
-    const { transform, grain, boxes } = scene.draw(view);
+    const { transform, grain, boxes, computer: outline } = scene.draw(view);
     glass.style.transform = transform;
     glass.style.setProperty("--grain", String(grain));
     objects.toggleAttribute("data-near", atDesk);
-    boxes.forEach(({ left, top, width, height }, index) => {
+    computer.style.clipPath = atDesk ? outline : nowhere;
+    boxes.forEach(({ left, top, width, height, shape }, index) => {
       const thing = objects.children[index] as HTMLElement;
       const style = thing.style;
       thing.toggleAttribute("data-out", index === figure && walker.pose.out > 0.5);
       style.translate = `${left}px ${top}px`;
       style.width = `${width}px`;
       style.height = `${height}px`;
+      style.setProperty("--shape", shape);
     });
   };
 

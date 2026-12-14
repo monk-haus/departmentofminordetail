@@ -2,7 +2,8 @@ import { isCompact } from "@/lib/media";
 import { founder, type Pose } from "./founder";
 import { lookAt, mix, mixVec, multiply, perspective, type Matrix, type Vec } from "./matrix";
 import { fragment, vertex } from "./shaders";
-import { things, type Thing } from "./things";
+import { cornersOf, shapeOf } from "./shape";
+import { computer, things, type Thing } from "./things";
 
 export const screen = { width: 1.64, height: 1.23 };
 
@@ -16,8 +17,8 @@ const start = { eye: [2.45, 3.1, 11.6] as Vec, target: [-0.3, 1.4, 0.5] as Vec }
 const settled = { eye: [1.9, 2.85, 10.8] as Vec, target: [-0.25, 1.42, 0.5] as Vec };
 
 export type Plane = { width: number; height: number; left: number; top: number; boxWidth: number; boxHeight: number };
-export type Box = { left: number; top: number; width: number; height: number };
-export type Placement = { transform: string; grain: number; boxes: Box[] };
+export type Box = { left: number; top: number; width: number; height: number; shape: string };
+export type Placement = { transform: string; grain: number; boxes: Box[]; computer: string };
 export type View = { drift: number; flight: number; glow: number; lamp: number; sway: [number, number]; light: number[]; pose: Pose };
 export type Scene = { plane: Plane; draw: (view: View) => Placement; stop: () => void };
 
@@ -73,17 +74,13 @@ const planeFor = (width: number, height: number): Plane => {
   return { width, height, boxWidth, boxHeight, left: (width - boxWidth) / 2, top: 0 };
 };
 
-const boxAround = (camera: Matrix, low: Vec, high: Vec): Box => {
-  const corners = Array.from({ length: 8 }, (_, corner) => {
-    const point = [0, 1, 2].map((axis) => (corner & (1 << axis) ? high : low)[axis]);
-    const [x, y, , w] = [0, 1, 2, 3].map((row) => camera[row] * point[0] + camera[row + 4] * point[1] + camera[row + 8] * point[2] + camera[row + 12]);
-    return [x / w, y / w];
-  });
+const boxAround = (camera: Matrix, { parts, ...block }: Thing): Box => {
+  const corners = cornersOf(camera, block);
   const across = corners.map(([x]) => x);
   const down = corners.map(([, y]) => y);
   const left = Math.min(...across);
   const top = Math.min(...down);
-  return { left, top, width: Math.max(...across) - left, height: Math.max(...down) - top };
+  return { left, top, width: Math.max(...across) - left, height: Math.max(...down) - top, shape: shapeOf(camera, parts ?? [block], left, top) };
 };
 
 export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal): Promise<Scene> => {
@@ -167,13 +164,15 @@ export const createScene = async (canvas: HTMLCanvasElement, signal: AbortSignal
     gl.uniform1f(slots.moment, (moment = (moment + 1) % 60));
     gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_SHORT, 0);
 
-    const placed = multiply(toPixels, multiply(camera, onScreen));
+    const toScreen = multiply(toPixels, camera);
+    const placed = multiply(toScreen, onScreen);
     const scale = placed[15];
     const flat = placed.map((value, index) => ((index & 3) === 2 || index >> 2 === 2 ? Number(index === 10) : value / scale));
     const shrink = Math.hypot(flat[4], flat[5]);
     return {
       transform: `matrix3d(${flat.map((value) => value.toFixed(9)).join(",")})`,
-      boxes: things.map((thing) => boxAround(multiply(toPixels, camera), lowCorner(thing, steps * hidden), thing.high)),
+      boxes: things.map((thing) => boxAround(toScreen, { ...thing, low: lowCorner(thing, steps * hidden) })),
+      computer: shapeOf(toScreen, computer),
       grain: 2 ** Math.max(0, Math.ceil(Math.log2(0.9 / shrink))),
     };
   };

@@ -38,6 +38,7 @@ type Props = {
 export function Intro({ full, glass, onFill, onLand, onDone, onPick }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const objects = useRef<HTMLDivElement>(null);
+  const computer = useRef<HTMLButtonElement>(null);
   const hurried = useRef(false);
 
   const pick = (id: string) => {
@@ -63,13 +64,13 @@ export function Intro({ full, glass, onFill, onLand, onDone, onPick }: Props) {
     let halt = () => {};
 
     const begin = async () => {
-      if (!canvas.current || !glass.current || !objects.current) return;
+      if (!canvas.current || !glass.current || !objects.current || !computer.current) return;
       const [{ createScene }, { start }] = await Promise.all([import("@/lib/intro/scene"), import("@/lib/intro/play")]);
       const scene = await createScene(canvas.current, loading.signal);
       clearTimeout(slow);
       if (left || loading.signal.aborted) throw new Error("The intro took too long");
       canvas.current.dataset.ready = "";
-      const cancel = start({ scene, glass: glass.current, objects: objects.current }, { fillTime, hurried: () => hurried.current, onFill, onLand, onDone: finish });
+      const cancel = start({ scene, glass: glass.current, objects: objects.current, computer: computer.current }, { fillTime, hurried: () => hurried.current, onFill, onLand, onDone: finish });
       halt = () => {
         cancel();
         scene.stop();
@@ -97,5 +98,5 @@ export function Intro({ full, glass, onFill, onLand, onDone, onPick }: Props) {
     };
   });
 
-  return <Desk canvas={canvas} objects={objects} label={`${settings.title} is starting. Skip`} onEnter={finish} onPick={pick} />;
+  return <Desk canvas={canvas} objects={objects} computer={computer} label={`${settings.title} is starting. Skip`} onEnter={finish} onPick={pick} />;
 }

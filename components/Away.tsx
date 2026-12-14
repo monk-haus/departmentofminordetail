@@ -28,6 +28,7 @@ type Props = {
 export function Away({ rest, glass, onAway, onWake, onFill, onLand, onDone, onRestart, onPick }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const objects = useRef<HTMLDivElement>(null);
+  const computer = useRef<HTMLButtonElement>(null);
   const scene = useRef<Scene | null>(null);
   const halt = useRef(() => {});
   const stage = useRef<"leaving" | "resting" | "returning">("leaving");
@@ -52,10 +53,10 @@ export function Away({ rest, glass, onAway, onWake, onFill, onLand, onDone, onRe
 
   const wake = async (id?: string) => {
     if (stage.current !== "resting") return finish();
-    if (!scene.current || !glass.current || !objects.current) return;
+    if (!scene.current || !glass.current || !objects.current || !computer.current) return;
     stage.current = "returning";
     setResting(false);
-    const set = { scene: scene.current, glass: glass.current, objects: objects.current };
+    const set = { scene: scene.current, glass: glass.current, objects: objects.current, computer: computer.current };
     const { start, comeBack } = await import("@/lib/intro/play");
     halt.current();
     onWake();
@@ -76,14 +77,14 @@ export function Away({ rest, glass, onAway, onWake, onFill, onLand, onDone, onRe
     let left = false;
 
     const begin = async () => {
-      if (!canvas.current || !glass.current || !objects.current) return;
+      if (!canvas.current || !glass.current || !objects.current || !computer.current) return;
       const [{ createScene }, { leave }] = await Promise.all([import("@/lib/intro/scene"), import("@/lib/intro/play")]);
       const ready = await createScene(canvas.current, loading.signal);
       clearTimeout(slow);
       if (left || loading.signal.aborted) return ready.stop();
       scene.current = ready;
       canvas.current.dataset.ready = "";
-      halt.current = leave({ scene: ready, glass: glass.current, objects: objects.current }, {
+      halt.current = leave({ scene: ready, glass: glass.current, objects: objects.current, computer: computer.current }, {
         lampStays: rest === "sleep",
         onAway: () => {
           stage.current = "resting";
@@ -117,6 +118,7 @@ export function Away({ rest, glass, onAway, onWake, onFill, onLand, onDone, onRe
     <Desk
       canvas={canvas}
       objects={objects}
+      computer={computer}
       label={off ? "Switch on" : "Wake up"}
       hint={resting ? `Choose something on the desk, or the computer to ${off ? "switch it on" : "go back in"}.` : undefined}
       onEnter={() => wake()}

@@ -213,6 +213,7 @@ body:has(.glass[style]) .plain {
 .intro-enter {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
 }
 
@@ -233,24 +234,45 @@ body:has(.glass[style]) .plain {
 .thing::before {
   content: "";
   position: absolute;
-  inset: min(0px, 100% - 48px) min(0px, (100% - 48px) / 2) 0;
+  inset: 0;
 }
 
-.thing[data-thing="founder"]::before {
-  inset: 0 0 0 min(0px, 100% - 48px);
+@media (hover: none), (pointer: coarse) {
+  .thing::before {
+    inset: min(0px, 100% - 48px) min(0px, (100% - 48px) / 2) 0;
+  }
+
+  .thing[data-thing="founder"]::before {
+    inset: 0 0 0 min(0px, 100% - 48px);
+  }
+
+  .thing:is([data-thing="work"], [data-thing="approved"])::before {
+    top: 0;
+    bottom: min(0px, 100% - 48px);
+  }
 }
 
-.thing[data-thing="contact"] {
-  z-index: 1;
-}
-
-.thing[data-thing="work"] {
+.thing:not([data-thing="studio"], [data-thing="founder"]) {
   z-index: 2;
 }
 
-.thing:is([data-thing="work"], [data-thing="approved"])::before {
-  top: 0;
-  bottom: min(0px, 100% - 48px);
+.thing[data-thing="contact"] {
+  z-index: 3;
+}
+
+.thing[data-thing="work"] {
+  z-index: 4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .thing {
+    pointer-events: none;
+  }
+
+  .thing::before {
+    clip-path: var(--shape);
+    pointer-events: auto;
+  }
 }
 
 .thing:focus-visible {
@@ -281,6 +303,7 @@ body:has(.glass[style]) .plain {
 
 .intro-hint {
   position: absolute;
+  z-index: 5;
   inset: auto 24px max(32px, env(safe-area-inset-bottom));
   color: var(--paper);
   text-align: center;
