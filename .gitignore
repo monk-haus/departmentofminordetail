@@ -38,3 +38,4 @@ next-env.d.ts
 /studio/.sanity/
 *.pdf
 /social-media/
+/approved/private/

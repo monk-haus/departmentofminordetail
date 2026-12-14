@@ -9,6 +9,7 @@ export function Plain({ children }: { children: React.ReactNode }) {
         <Link href="/work" prefetch={false}>Work</Link>
         <Link href="/studio" prefetch={false}>Studio</Link>
         <Link href="/contact" prefetch={false}>Contact</Link>
+        <Link href="/approved" prefetch={false}>Approved</Link>
       </nav>
       <main className="document">{children}</main>
       <footer>

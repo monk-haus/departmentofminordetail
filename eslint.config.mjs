@@ -12,7 +12,7 @@ const eslintConfig = defineConfig([
     files: ["hooks/useMountEffect.ts"],
     rules: { "react-hooks/exhaustive-deps": "off" },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "studio/dist/**", "studio/.sanity/**", "studio/node_modules/**"]),
+  globalIgnores(["**/.wrangler/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "studio/dist/**", "studio/.sanity/**", "studio/node_modules/**"]),
 ]);
 
 export default eslintConfig;

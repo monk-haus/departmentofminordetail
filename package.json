@@ -8,7 +8,11 @@
     "dev": "next dev",
     "prebuild": "npm run sync",
     "build": "next build",
-    "lint": "eslint"
+    "lint": "eslint",
+    "approved:make": "python3 approved/private/make.py",
+    "approved:fill": "wrangler kv bulk put approved/private/puzzles.json --config approved/wrangler.jsonc --binding STORE --local --persist-to .wrangler/state",
+    "approved:dev": "wrangler dev --config approved/wrangler.jsonc --port 8787 --persist-to .wrangler/state --var ANY_DAY:yes",
+    "approved:publish": "wrangler kv bulk put approved/private/puzzles.json --config approved/wrangler.jsonc --binding STORE --remote && wrangler deploy --config approved/wrangler.jsonc"
   },
   "dependencies": {
     "next": "16.4.6",

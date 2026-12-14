@@ -57,7 +57,7 @@ export const setSound = (next: boolean) => {
   else [...voices.keys()].forEach(hush);
 };
 
-const ownSound = ".pattern-grid, .game-board, .sound-switch";
+const ownSound = ".pattern-grid, .approved-board, .game-board, .sound-switch";
 
 const pressed = ({ target }: Event) => target instanceof Element && target.closest("button, a") !== null && target.closest(ownSound) === null;
 

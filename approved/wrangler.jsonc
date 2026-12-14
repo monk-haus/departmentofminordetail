@@ -1,0 +1,10 @@
+{
+  "name": "approved",
+  "account_id": "797c0485c025dfe78d6284438d5f67ff",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "departmentofminordetail.com/api/approved*", "zone_name": "departmentofminordetail.com" }],
+  "kv_namespaces": [{ "binding": "STORE", "id": "82a140a01a8a4d488b9f594c1ee00e8d" }]
+}

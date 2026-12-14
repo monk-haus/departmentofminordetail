@@ -19,5 +19,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${siteUrl}/studio`, lastModified: latest(studio._updatedAt, settings._updatedAt), changeFrequency: "yearly", priority: 0.7 },
     { url: `${siteUrl}/contact`, lastModified: latest(contact._updatedAt, settings._updatedAt), changeFrequency: "yearly", priority: 0.6 },
+    { url: `${siteUrl}/approved`, changeFrequency: "daily", priority: 0.5 },
   ];
 }

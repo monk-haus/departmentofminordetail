@@ -101,6 +101,12 @@ const recipes = {
     knock(kit, 0, 130, 0.3);
     knock(kit, 0.11, 104, 0.25);
   },
+  stamp: (kit, strength) => {
+    const pitch = strength ? 150 : 112;
+    knock(kit, 0, pitch, 0.42);
+    kit.hiss({ at: 0.01, from: pitch * 5, to: pitch * 2, length: 0.09, peak: 0.2, width: 0.7 });
+    if (!strength) knock(kit, 0.09, pitch * 0.86, 0.2);
+  },
   empty: (kit) =>
     series(16).forEach((index) =>
       kit.hiss({ at: index * 0.03 + Math.random() * 0.03, from: around(2600, 0.5), length: 0.03 + Math.random() * 0.06, peak: 0.42 * (1 - index / 20), width: 0.9 }),
