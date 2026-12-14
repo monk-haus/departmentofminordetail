@@ -1,6 +1,6 @@
 export const founder = {
   id: "founder",
-  name: "ziad.tif",
+  label: "The founder, on Instagram",
   url: "https://www.instagram.com/ziad.tif/",
   steps: { wide: 0.97, tall: 1.14 },
 };

@@ -23,8 +23,8 @@ export function Desk({ canvas, objects, label, hint, onEnter, onPick }: Props) {
       <button type="button" className="intro-enter" onClick={onEnter} aria-label={label} />
       <div ref={objects} className="things">
         {things.map(({ id }) => (
-          <button key={id} type="button" className="thing" data-thing={id} onClick={(event) => (id === founder.id ? meetFounder(event.currentTarget) : onPick(id))}>
-            <span className="thing-name">{id === founder.id ? founder.name : appTitle(id)}</span>
+          <button key={id} type="button" className="thing" data-thing={id} aria-label={id === founder.id ? founder.label : undefined} onClick={(event) => (id === founder.id ? meetFounder(event.currentTarget) : onPick(id))}>
+            {id !== founder.id && <span className="thing-name">{appTitle(id)}</span>}
           </button>
         ))}
       </div>
