@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useMountEffect } from "@/hooks/useMountEffect";
 import { showAddress } from "@/lib/address";
+import { hush, listenForHands, play } from "@/lib/sound";
 import { Away, type Rest } from "./Away";
 import { Boot } from "./Boot";
 import { Desktop, type Remote } from "./Desktop";
@@ -18,6 +20,8 @@ export function Machine({ start, children }: { start: string; children: React.Re
   const [rest, setRest] = useState<Rest | null>(null);
   const glass = useRef<HTMLDivElement>(null);
   const remote = useRef<Remote>(null);
+
+  useMountEffect(listenForHands);
 
   const booting = phase === "waiting" || phase === "filling";
   const starting = booting || phase === "landing";
@@ -39,7 +43,19 @@ export function Machine({ start, children }: { start: string; children: React.Re
     setPhase("leaving");
   };
 
+  const fill = () => {
+    play("fill");
+    setPhase("filling");
+  };
+
+  const land = () => {
+    hush("fill");
+    play("chime");
+    setPhase("landing");
+  };
+
   const arrive = () => {
+    hush("fill");
     setRest(null);
     setPhase("on");
   };
@@ -50,7 +66,7 @@ export function Machine({ start, children }: { start: string; children: React.Re
     showAddress(id, true);
   };
 
-  const cues = { onPick: pick, onFill: () => setPhase("filling"), onLand: () => setPhase("landing"), onDone: arrive };
+  const cues = { onPick: pick, onFill: fill, onLand: land, onDone: arrive };
 
   return (
     <>

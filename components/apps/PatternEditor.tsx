@@ -1,5 +1,6 @@
 import { projects } from "@/app/content";
 import { defaultPattern, inkOn, patternImage, presets } from "@/lib/pattern";
+import { play } from "@/lib/sound";
 import { useRef } from "react";
 import { useSystem } from "../system";
 
@@ -10,7 +11,9 @@ export function PatternEditor() {
   const brush = useRef("1");
 
   const paint = (index: number, value: string) => {
-    if (pattern.bits[index] !== value) setPattern({ ...pattern, bits: pattern.bits.slice(0, index) + value + pattern.bits.slice(index + 1) });
+    if (pattern.bits[index] === value) return;
+    play("square", Number(value));
+    setPattern({ ...pattern, bits: pattern.bits.slice(0, index) + value + pattern.bits.slice(index + 1) });
   };
 
   const flip = (index: number) => {

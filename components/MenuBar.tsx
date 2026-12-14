@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Clock } from "./Clock";
+import { SoundSwitch } from "./SoundSwitch";
 
 export type MenuItem = { label: string; hint?: string; disabled?: boolean; rule?: boolean; run: () => void };
 export type Menu = { label: string; mark?: boolean; items: MenuItem[] };
@@ -53,8 +54,11 @@ export function MenuBar({ menus, onEmail }: { menus: Menu[]; onEmail: (from: Ele
               aria-expanded={shown === index}
               aria-label={menu.label}
               className="menu-title"
-              onClick={() => setShown(shown === index ? null : index)}
-              onPointerEnter={(event) => event.pointerType === "mouse" && shown !== null && setShown(index)}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                setShown(shown === index ? null : index);
+              }}
+              onPointerEnter={(event) => event.pointerType === "mouse" && shown !== null && moveTo(index)}
             >
               {menu.mark ? <span className="mark" /> : menu.label}
             </button>
@@ -83,6 +87,7 @@ export function MenuBar({ menus, onEmail }: { menus: Menu[]; onEmail: (from: Ele
         <button type="button" role="menuitem" className="menu-title menu-email" onClick={(event) => onEmail(event.currentTarget)}>
           Write to us
         </button>
+        <SoundSwitch />
         <Clock />
       </div>
     </>

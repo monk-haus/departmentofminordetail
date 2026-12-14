@@ -1,3 +1,4 @@
+import { hush, play } from "@/lib/sound";
 import { createWalker, founder } from "./founder";
 import { followHand, type Hand } from "./hand";
 import type { Plane, Scene, View } from "./scene";
@@ -24,10 +25,11 @@ type Moment = Pick<View, "drift" | "flight" | "glow" | "lamp">;
 const openStage = ({ scene, glass, objects }: Stage, step: (passed: number, hand: Hand) => Moment | null) => {
   const hand = followHand(objects);
   const sway = { x: 0, y: 0 };
-  const walker = createWalker();
+  const walker = createWalker((strength) => play("step", strength));
   const figure = [...objects.children].findIndex((child) => (child as HTMLElement).dataset.thing === founder.id);
   const light = objects.childElementCount ? Array.from(objects.children, () => 0) : [];
   let last = 0;
+  let flown = 0;
   let frame = 0;
   let shown = "";
   fitGlass(glass, scene.plane);
@@ -38,6 +40,10 @@ const openStage = ({ scene, glass, objects }: Stage, step: (passed: number, hand
     const moment = step(passed, hand);
     if (!moment) return;
     frame = requestAnimationFrame(tick);
+
+    if (flown === 0 && moment.flight > 0) play("forward");
+    if (flown === 1 && moment.flight < 1) play("back");
+    flown = moment.flight;
 
     const atDesk = moment.flight < 0.01;
     const follow = 1 - Math.exp(-passed / 160);
@@ -71,6 +77,8 @@ const openStage = ({ scene, glass, objects }: Stage, step: (passed: number, hand
   frame = requestAnimationFrame(tick);
   return () => {
     cancelAnimationFrame(frame);
+    hush("forward");
+    hush("back");
     hand.stop();
   };
 };
@@ -83,6 +91,7 @@ export const start = (stage: Stage, { fillTime, atDesk = false, hurried, onFill,
   let time = 0;
   let filled = false;
   let landed = false;
+  if (atDesk) play("lit");
 
   return openStage(stage, (passed, hand) => {
     const next = time + passed;
@@ -116,6 +125,7 @@ export const leave = (stage: Stage, { lampStays, onAway }: { lampStays: boolean;
     const power = 1 - share(time, flightTime + pause, powerTime);
     if (!away && time >= flightTime + pause) {
       away = true;
+      if (!lampStays) play("dark");
       onAway();
     }
     return { drift: 1, flight: ease(flight), glow: power, lamp: lampStays ? 1 : power };
@@ -124,6 +134,7 @@ export const leave = (stage: Stage, { lampStays, onAway }: { lampStays: boolean;
 
 export const comeBack = (stage: Stage, onDone: () => void) => {
   let time = 0;
+  play("lit");
 
   return openStage(stage, (passed) => {
     time += passed;

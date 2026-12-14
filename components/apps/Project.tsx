@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { projects, type Clip, type Picture, type Project as ProjectType } from "@/app/content";
 import { drawDithered, loadImage, prefersStill, smallest } from "@/lib/media";
 import { projectId } from "@/lib/routes";
+import { hush, play } from "@/lib/sound";
 import { OpenLink } from "../OpenLink";
 import { Switch } from "./Work";
 
@@ -16,6 +17,7 @@ function Developing({ picture, onDone }: { picture: Picture; onDone: () => void 
       let gone = false;
       loadImage(smallest(picture)).then((image) => {
         if (gone) return;
+        play("drive");
         stages.forEach((width, index) =>
           timers.push(setTimeout(() => drawDithered(canvas, image, width, Math.round(width * 0.625)), index * stageTime)),
         );
@@ -23,6 +25,7 @@ function Developing({ picture, onDone }: { picture: Picture; onDone: () => void 
       }, onDone);
       return () => {
         gone = true;
+        hush("drive");
         timers.forEach(clearTimeout);
       };
     },

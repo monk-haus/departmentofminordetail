@@ -530,6 +530,14 @@ body:has(.glass[style]) .plain {
   margin-left: auto;
 }
 
+.sound-switch {
+  position: relative;
+}
+
+.sound-switch svg {
+  display: block;
+}
+
 .clock {
   display: flex;
   align-items: center;

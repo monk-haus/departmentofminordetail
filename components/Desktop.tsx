@@ -8,6 +8,7 @@ import { isCompact, prefersStill } from "@/lib/media";
 import { boxOf, traceOutline } from "@/lib/outline";
 import { loadPattern, patternImage, savePattern, themeFor, type Pattern } from "@/lib/pattern";
 import { idAt, pageTitle, projectId } from "@/lib/routes";
+import { play } from "@/lib/sound";
 import { loadSpots, saveSpots, type Spots } from "@/lib/spots";
 import { frontOf, iconColumn, menuHeight, windowsReducer, type Action, type Area, type Frame, type Win } from "@/lib/windows";
 import { AppBody, appSize, appTitle } from "./apps";
@@ -102,6 +103,7 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
 
   const close = (win: Win) => {
     const home = iconFor(win.id);
+    play("close");
     dispatch({ type: "close", id: win.id });
     trace(win.frame, home);
   };
@@ -113,12 +115,14 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
 
   const closeAll = () => {
     const closing = latest.current;
+    play("close");
     dispatch({ type: "closeAll" });
     closing.forEach((win) => trace(win.frame, iconFor(win.id)));
   };
 
   const zoom = async (id: string) => {
     const action: Action = { type: "zoom", id, area: area() };
+    play("open");
     const frameIn = (wins: Win[]) => wins.find((win) => win.id === id)?.frame ?? null;
     await trace(frameIn(latest.current), frameIn(windowsReducer(latest.current, action)));
     dispatch(action);
@@ -144,9 +148,15 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
   });
 
   const placeIcons = (change: (spots: Spots) => Spots) => {
+    play("drop");
     latestSpots.current = change(latestSpots.current);
     setSpots(latestSpots.current);
     saveSpots(latestSpots.current);
+  };
+
+  const tidy = () => {
+    play("drop");
+    dispatch({ type: "tidy", area: area() });
   };
 
   const setPattern = (next: Pattern) => {
@@ -157,6 +167,7 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
   const open = async (id: string, from?: Element | null) => {
     const shown = latest.current.find((win) => win.id === id);
     const frame = shown?.frame ?? fit(id, latest.current.length);
+    if (!shown) play("open");
     if (!shown) await trace(from ? boxOf(from) : iconFor(id), frame);
     dispatch({ type: "open", id, frame });
   };
@@ -193,7 +204,7 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
     {
       label: "Special",
       items: [
-        { label: "Tidy windows", disabled: !front || isCompact(), run: () => dispatch({ type: "tidy", area: area() }) },
+        { label: "Tidy windows", disabled: !front || isCompact(), run: tidy },
         { label: "Tidy icons", disabled: Object.keys(spots).length === 0, run: () => placeIcons(() => ({})) },
         { label: "Sleep", rule: true, run: onSleep },
         { label: "Restart", run: onRestart },
@@ -218,7 +229,10 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
               onFocus={() => dispatch({ type: "focus", id: win.id })}
               onClose={() => close(win)}
               onZoom={() => zoom(win.id)}
-              onPlace={(frame) => dispatch({ type: "place", id: win.id, frame })}
+              onPlace={(frame) => {
+                play("drop");
+                dispatch({ type: "place", id: win.id, frame });
+              }}
             >
               <AppBody id={win.id} active={win.id === front?.id && !asleep} />
             </Window>

@@ -35,7 +35,7 @@ const spring = (stiffness: number, damping: number) => {
   };
 };
 
-export const createWalker = (): Walker => {
+export const createWalker = (onStep: (strength: number) => void): Walker => {
   const pose: Pose = { out: 0, heading: facing.rest, rise: 0, lean: 0, legs: [0, 0, 0, 0], body: [0, 0], head: [0, 0, 0] };
   const turnBody = spring(95, 17);
   const turnHead = spring(150, 20);
@@ -73,7 +73,9 @@ export const createWalker = (): Walker => {
     }
 
     const effort = Math.min(1, Math.abs(speed) / (pace * 0.6));
+    const landed = Math.floor(stride / Math.PI + 0.5);
     stride += (Math.abs(speed) * seconds * Math.PI) / stepLength;
+    if (Math.floor(stride / Math.PI + 0.5) !== landed) onStep(effort * (0.5 + pose.out * 0.5));
     const reach = Math.sin(stride) * swing * effort;
     const lift = Math.cos(stride) * effort;
     pose.legs = [reach, Math.max(0, lift) * kneeBend, -reach, Math.max(0, -lift) * kneeBend];

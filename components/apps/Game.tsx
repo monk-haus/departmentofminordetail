@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { play } from "@/lib/sound";
 
 type Round = { level: number; side: number; odd: number; x: number; y: number };
 
@@ -25,6 +26,7 @@ export function Game() {
 
   const choose = (index: number) => {
     if (over) return;
+    play(index === round.odd ? "found" : "missed");
     if (index === round.odd) setRound(roundFor(round.level + 1));
     else setMisses(misses + 1);
   };
