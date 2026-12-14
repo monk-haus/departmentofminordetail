@@ -262,7 +262,7 @@ body:has(.glass[style]) .plain {
   z-index: 2;
 }
 
-.thing:is([data-thing="work"], [data-thing="game"])::before {
+.thing:is([data-thing="work"], [data-thing="approved"])::before {
   top: 0;
   bottom: min(0px, 100% - 48px);
 }
@@ -1105,56 +1105,6 @@ body:has(.glass[style]) .plain {
 .presets button[aria-pressed="true"],
 .colors button[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
-}
-
-.game {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px 24px;
-}
-
-.game-area {
-  flex: 1;
-  min-height: 0;
-  container-type: size;
-  display: grid;
-  place-items: center;
-}
-
-.game-board {
-  display: grid;
-  width: min(100cqw, 100cqh);
-}
-
-.game-board button {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-}
-
-.game-board span {
-  width: 56%;
-  height: 56%;
-  background: var(--accent);
-}
-
-.game-board[data-over] span {
-  background: var(--grey);
-}
-
-.game-board button[data-odd] span {
-  background: var(--accent);
-}
-
-.game-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 36px;
-  padding-right: 12px;
 }
 
 .approved {

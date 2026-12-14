@@ -185,7 +185,6 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
         { label: "What we do", run: () => open("services") },
         ...(settings.instagram ? [{ label: "Instagram", run: () => void window.open(settings.instagram ?? "", "_blank", "noopener") }] : []),
         { label: "Approved", hint: "Daily", rule: true, run: () => open("approved") },
-        { label: "Spot the detail", run: () => open("game") },
         { label: "Desktop pattern", run: () => open("pattern") },
       ],
     },

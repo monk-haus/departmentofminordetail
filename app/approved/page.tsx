@@ -4,7 +4,7 @@ import { Plain } from "@/components/Plain";
 import { steps } from "@/lib/approved";
 import { pageMetadata } from "../seo";
 
-const description = "A daily game of patterns. One secret rule decides which get approved. You have eight tests to work it out.";
+const description = "A daily game of patterns. One secret rule decides which get approved. You have twelve tests to work it out.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Approved, a daily pattern game",

@@ -1,5 +1,5 @@
-export type Verdict = { pattern: number; approved: boolean };
-export type Puzzle = { number: number; start: Verdict[] };
+export type Verdict = { pattern: number; approved: boolean; clue?: true };
+export type Puzzle = { number: number };
 export type Stamp = boolean | null;
 export type Result = { answers: boolean[]; rule: string };
 export type Progress = { day: string; tests: Verdict[]; exam: number[]; stamps: Stamp[]; result: Result | null };
@@ -7,13 +7,15 @@ export type Standing = { played: number; streak: number; best: number; last: str
 export type Reply<Answer> = { answer: Answer } | { failed: "closed" | "offline" };
 
 export const side = 4;
-export const testLimit = 8;
+export const testLimit = 12;
+export const clueLimit = 2;
+export const clueCost = 3;
 export const passMark = 5;
 
 export const steps = [
   "One secret rule decides which patterns get approved. It could be about rows, corners, how many squares are filled or how they are arranged.",
-  "We start you off with two approved and two rejected patterns. Compare them for clues.",
-  "Fill in some squares and test your own pattern. You have eight tests.",
+  "Fill in some squares and test your pattern. It comes back approved or rejected. You have twelve tests.",
+  "If you get stuck, a clue shows you an approved pattern and costs three tests. You can have two a day.",
   "When you think you know the rule, stamp six patterns of ours. Get five right to keep your streak.",
   "There is a new rule every day, easiest on Monday and hardest on Sunday.",
 ];
@@ -72,6 +74,8 @@ export const puzzleFor = (day: string) => {
 export const forgetPuzzle = (day: string) => void puzzles.delete(day);
 
 export const askVerdict = (day: string, pattern: number) => ask<{ approved: boolean }>("", { day, pattern });
+
+export const askClue = (day: string, clue: number) => ask<{ pattern: number }>("", { day, clue });
 
 export const askExam = (day: string) => ask<{ exam: number[] }>(`?day=${day}&exam=yes`);
 
@@ -145,9 +149,23 @@ export const describe = (pattern: number) => {
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-export const testsUsed = (count: number) => plural(count, "test");
+export const testsIn = (count: number) => plural(count, "test");
+
+export const cluesTaken = ({ tests }: Progress) => tests.filter(({ clue }) => clue).length;
+
+export const testsLeft = (progress: Progress) => {
+  const clues = cluesTaken(progress);
+  return testLimit - (progress.tests.length - clues) - clues * clueCost;
+};
+
+const effort = (progress: Progress, join: string) => {
+  const clues = cluesTaken(progress);
+  return [testsIn(progress.tests.length - clues), ...(clues > 0 ? [plural(clues, "clue")] : [])].join(join);
+};
+
+export const effortIn = (progress: Progress) => effort(progress, " and ");
 
 export const shareText = (number: number, progress: Progress) => {
   const marks = progress.stamps.map((stamp, index) => (stamp === progress.result?.answers[index] ? "⬛" : "⬜")).join("");
-  return `Approved ${number}\n${marks} ${countRight(progress)} of ${progress.stamps.length}, ${testsUsed(progress.tests.length)}\n${window.location.origin}/approved`;
+  return `Approved ${number}\n${marks} ${countRight(progress)} of ${progress.stamps.length}, ${effort(progress, ", ")}\n${window.location.origin}/approved`;
 };

@@ -1,10 +1,15 @@
 import { Suspense, use, useRef, useState, useSyncExternalStore } from "react";
 import {
   addToStanding,
+  askClue,
   askExam,
   askVerdict,
+  clueCost,
+  clueLimit,
+  cluesTaken,
   countRight,
   describe,
+  effortIn,
   forgetPuzzle,
   handIn,
   isFilled,
@@ -19,8 +24,8 @@ import {
   shareText,
   squares,
   steps,
-  testLimit,
-  testsUsed,
+  testsIn,
+  testsLeft,
   today,
   untilTomorrow,
   withSquare,
@@ -183,7 +188,7 @@ function Outcome({ number, progress, onToday }: { number: number; progress: Prog
     <div className="approved scroll">
       <div className="approved-rule" aria-live="polite">
         <p>
-          {right} of {exam.length} right, {testsUsed(progress.tests.length)} used. The rule was:
+          {right} of {exam.length} right, {effortIn(progress)} used. The rule was:
         </p>
         <p className="approved-answer">{result?.rule}</p>
       </div>
@@ -231,9 +236,11 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
 
-  const known = [...puzzle.start, ...progress.tests];
+  const known = progress.tests;
   const verdict = known.find((item) => item.pattern === pattern);
-  const left = testLimit - progress.tests.length;
+  const left = testsLeft(progress);
+  const clues = cluesTaken(progress);
+  const canAsk = clues < clueLimit && left >= clueCost;
   const stamping = progress.exam.length > 0;
 
   const keep = (next: Progress) => {
@@ -255,6 +262,15 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
     send(askVerdict(day, pattern), ({ approved }) => {
       play("stamp", Number(approved));
       keep({ ...progress, tests: [...progress.tests, { pattern, approved }] });
+    });
+  };
+
+  const takeClue = () => {
+    if (busy || !canAsk) return;
+    send(askClue(day, clues), ({ pattern }) => {
+      play("stamp", 1);
+      setPattern(pattern);
+      keep({ ...progress, tests: [...progress.tests.filter((item) => item.pattern !== pattern), { pattern, approved: true, clue: true }] });
     });
   };
 
@@ -364,11 +380,15 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
             <button type="button" className="button button-main" disabled={busy || verdict !== undefined || left === 0} onClick={test}>
               Test it
             </button>
-            <p>{testsUsed(left)} left</p>
+            <p>{testsIn(left)} left</p>
+            <button type="button" className="button" disabled={busy || !canAsk} onClick={takeClue}>
+              Get a clue
+            </button>
+            <p>{clues < clueLimit ? `Costs ${testsIn(clueCost)}` : "No clues left"}</p>
           </div>
         </div>
         <div className="approved-shelves">
-          <p>The first two on each shelf are our examples. Pick any pattern to put it on the board.</p>
+          <p>Tested patterns go here. Pick one to put it back on the board.</p>
           <Shelf approved known={known} onPick={setPattern} />
           <Shelf approved={false} known={known} onPick={setPattern} />
         </div>
