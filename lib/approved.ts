@@ -10,9 +10,20 @@ export const side = 4;
 export const testLimit = 8;
 export const passMark = 5;
 
+export const steps = [
+  "One secret rule decides which patterns get approved. It could be about rows, corners, how many squares are filled or how they are arranged.",
+  "We start you off with two approved and two rejected patterns. Compare them for clues.",
+  "Fill in some squares and test your own pattern. You have eight tests.",
+  "When you think you know the rule, stamp six patterns of ours. Get five right to keep your streak.",
+  "There is a new rule every day, easiest on Monday and hardest on Sunday.",
+];
+
+export const sample = { rule: "The top left square is empty.", approved: 40_800, rejected: 40_801 };
+
 const address = "/api/approved";
 const progressKey = "minor-detail-approved";
 const standingKey = "minor-detail-approved-record";
+const howKey = "minor-detail-approved-how";
 const patience = 10_000;
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
@@ -74,7 +85,7 @@ const read = (key: string): unknown => {
   }
 };
 
-const write = (key: string, value: object) => {
+const write = (key: string, value: object | boolean) => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}
@@ -109,6 +120,10 @@ export const addToStanding = (day: string, passed: boolean): Standing => {
   write(standingKey, next);
   return next;
 };
+
+export const knowsHow = () => read(howKey) === true;
+
+export const rememberHow = () => write(howKey, true);
 
 export const countRight = ({ stamps, result }: Progress) => stamps.filter((stamp, index) => stamp === result?.answers[index]).length;
 

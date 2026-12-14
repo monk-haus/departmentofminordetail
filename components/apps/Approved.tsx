@@ -8,13 +8,17 @@ import {
   forgetPuzzle,
   handIn,
   isFilled,
+  knowsHow,
   loadProgress,
   loadStanding,
   passMark,
   puzzleFor,
+  rememberHow,
+  sample,
   saveProgress,
   shareText,
   squares,
+  steps,
   testLimit,
   testsUsed,
   today,
@@ -111,6 +115,36 @@ function Shelf({ approved, known, onPick }: { approved: boolean; known: Verdict[
   );
 }
 
+function HowTo({ onStart }: { onStart: () => void }) {
+  return (
+    <div className="approved scroll">
+      <ol className="approved-steps">
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <section>
+        <h3>For example, if the rule was: {sample.rule}</h3>
+        <ul className="approved-sample">
+          {[sample.approved, sample.rejected].map((pattern) => (
+            <li key={pattern}>
+              <div role="img" aria-label={describe(pattern)}>
+                <Tile pattern={pattern} />
+              </div>
+              <span>{verdictName(pattern === sample.approved)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div className="approved-foot">
+        <button type="button" className="button button-main" onClick={onStart}>
+          Play
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const everyHalfMinute = (notify: () => void) => {
   const timer = setInterval(notify, 30_000);
   return () => clearInterval(timer);
@@ -192,7 +226,8 @@ function Outcome({ number, progress, onToday }: { number: number; progress: Prog
 
 function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday: () => void }) {
   const [progress, setProgress] = useState(() => loadProgress(day));
-  const [pattern, setPattern] = useState(() => progress.tests.at(-1)?.pattern ?? puzzle.start[0].pattern);
+  const [pattern, setPattern] = useState(() => progress.tests.at(-1)?.pattern ?? 0);
+  const [helping, setHelping] = useState(() => !knowsHow());
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
 
@@ -246,6 +281,23 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
 
   if (progress.result) return <Outcome number={puzzle.number} progress={progress} onToday={onToday} />;
 
+  if (helping) {
+    return (
+      <HowTo
+        onStart={() => {
+          rememberHow();
+          setHelping(false);
+        }}
+      />
+    );
+  }
+
+  const howTo = (
+    <button type="button" className="button approved-how" onClick={() => setHelping(true)}>
+      How to play
+    </button>
+  );
+
   const note = trouble && (
     <p role="alert">
       {troubles[trouble]}{" "}
@@ -283,6 +335,7 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
           <button type="button" className="button button-main" disabled={busy || progress.stamps.includes(null)} onClick={finish}>
             Hand them in
           </button>
+          {howTo}
         </div>
         <div className="approved-shelves approved-shelves-small">
           <Shelf approved known={known} />
@@ -294,7 +347,7 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
 
   return (
     <div className="approved scroll">
-      <p>One secret rule decides which patterns get approved. Change the squares, test your pattern and work out the rule.</p>
+      <p>One secret rule decides which patterns get approved. Fill in some squares, test your pattern and work out the rule.</p>
       <div className="approved-desk">
         <div className="approved-draw">
           <Board pattern={pattern} onChange={setPattern} />
@@ -315,6 +368,7 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
           </div>
         </div>
         <div className="approved-shelves">
+          <p>The first two on each shelf are our examples. Pick any pattern to put it on the board.</p>
           <Shelf approved known={known} onPick={setPattern} />
           <Shelf approved={false} known={known} onPick={setPattern} />
         </div>
@@ -325,6 +379,7 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
           I know the rule
         </button>
         <p>You can&apos;t test again after this.</p>
+        {howTo}
       </div>
     </div>
   );
