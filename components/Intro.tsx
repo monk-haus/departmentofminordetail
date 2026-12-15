@@ -40,6 +40,8 @@ export function Intro({ full, glass, onFill, onLand, onDone, onPick }: Props) {
   const objects = useRef<HTMLDivElement>(null);
   const computer = useRef<HTMLButtonElement>(null);
   const hurried = useRef(false);
+  const halt = useRef(() => {});
+  const over = useRef(false);
 
   const pick = (id: string) => {
     hurried.current = true;
@@ -47,6 +49,9 @@ export function Intro({ full, glass, onFill, onLand, onDone, onPick }: Props) {
   };
 
   const finish = () => {
+    if (over.current) return;
+    over.current = true;
+    halt.current();
     rememberStart();
     glass.current?.removeAttribute("style");
     onDone();
@@ -61,27 +66,30 @@ export function Intro({ full, glass, onFill, onLand, onDone, onPick }: Props) {
     const loading = new AbortController();
     const slow = setTimeout(() => loading.abort(), patience);
     let left = false;
-    let halt = () => {};
 
     const begin = async () => {
       if (!canvas.current || !glass.current || !objects.current || !computer.current) return;
       const [{ createScene }, { start }] = await Promise.all([import("@/lib/intro/scene"), import("@/lib/intro/play")]);
       const scene = await createScene(canvas.current, loading.signal);
       clearTimeout(slow);
-      if (left || loading.signal.aborted) throw new Error("The intro took too long");
+      if (left || over.current || loading.signal.aborted) {
+        scene.stop();
+        throw new Error("The intro took too long");
+      }
       canvas.current.dataset.ready = "";
       const cancel = start({ scene, glass: glass.current, objects: objects.current, computer: computer.current }, { fillTime, hurried: () => hurried.current, onFill, onLand, onDone: finish });
-      halt = () => {
+      canvas.current.addEventListener("webglcontextlost", finish, { signal: loading.signal });
+      halt.current = () => {
         cancel();
         scene.stop();
       };
     };
 
     const beginFlat = () => {
-      if (left) return;
+      if (left || over.current) return;
       onFill();
       const timer = setTimeout(finish, fillTime + flatPause);
-      halt = () => clearTimeout(timer);
+      halt.current = () => clearTimeout(timer);
     };
 
     begin().catch(beginFlat);
@@ -92,7 +100,7 @@ export function Intro({ full, glass, onFill, onLand, onDone, onPick }: Props) {
       left = true;
       clearTimeout(slow);
       loading.abort();
-      halt();
+      halt.current();
       release();
       window.removeEventListener("resize", finish);
     };

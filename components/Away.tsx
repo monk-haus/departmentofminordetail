@@ -31,11 +31,13 @@ export function Away({ rest, glass, onAway, onWake, onFill, onLand, onDone, onRe
   const computer = useRef<HTMLButtonElement>(null);
   const scene = useRef<Scene | null>(null);
   const halt = useRef(() => {});
+  const over = useRef(false);
   const stage = useRef<"leaving" | "resting" | "returning">("leaving");
   const [resting, setResting] = useState(false);
   const [flat, setFlat] = useState(prefersStill);
 
   const clear = () => {
+    over.current = true;
     halt.current();
     glass.current?.removeAttribute("style");
   };
@@ -58,6 +60,7 @@ export function Away({ rest, glass, onAway, onWake, onFill, onLand, onDone, onRe
     setResting(false);
     const set = { scene: scene.current, glass: glass.current, objects: objects.current, computer: computer.current };
     const { start, comeBack } = await import("@/lib/intro/play");
+    if (over.current) return;
     halt.current();
     onWake();
     if (id) onPick(id);
@@ -81,9 +84,14 @@ export function Away({ rest, glass, onAway, onWake, onFill, onLand, onDone, onRe
       const [{ createScene }, { leave }] = await Promise.all([import("@/lib/intro/scene"), import("@/lib/intro/play")]);
       const ready = await createScene(canvas.current, loading.signal);
       clearTimeout(slow);
-      if (left || loading.signal.aborted) return ready.stop();
+      if (left || over.current) return ready.stop();
+      if (loading.signal.aborted) {
+        ready.stop();
+        return goFlat();
+      }
       scene.current = ready;
       canvas.current.dataset.ready = "";
+      canvas.current.addEventListener("webglcontextlost", resized, { signal: loading.signal });
       halt.current = leave({ scene: ready, glass: glass.current, objects: objects.current, computer: computer.current }, {
         lampStays: rest === "sleep",
         onAway: () => {
@@ -94,8 +102,12 @@ export function Away({ rest, glass, onAway, onWake, onFill, onLand, onDone, onRe
       });
     };
 
-    begin().catch(() => !left && goFlat());
-    const resized = () => (stage.current === "returning" ? finish() : goFlat());
+    const resized = () => {
+      if (over.current) return;
+      if (stage.current === "returning") finish();
+      else goFlat();
+    };
+    begin().catch(() => !left && !over.current && goFlat());
     const release = onAnyKey(() => wake());
     window.addEventListener("resize", resized);
 
