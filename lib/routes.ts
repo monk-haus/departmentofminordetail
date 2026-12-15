@@ -5,7 +5,7 @@ const pages: Record<string, { path: string; title: string | null }> = {
   work: { path: "/work", title: "Work" },
   studio: { path: "/studio", title: "Studio" },
   contact: { path: "/contact", title: "Contact" },
-  approved: { path: "/approved", title: "Approved, a daily pattern game" },
+  quadrule: { path: "/quadrule", title: "Quadrule, a daily pattern game" },
 };
 
 const projectPrefix = "project:";

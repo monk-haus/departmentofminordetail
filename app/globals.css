@@ -246,7 +246,7 @@ body:has(.glass[style]) .plain {
     inset: 0 0 0 min(0px, 100% - 48px);
   }
 
-  .thing:is([data-thing="work"], [data-thing="approved"])::before {
+  .thing:is([data-thing="work"], [data-thing="quadrule"])::before {
     top: 0;
     bottom: min(0px, 100% - 48px);
   }
@@ -1116,7 +1116,7 @@ body:has(.glass[style]) .plain {
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
 }
 
-.approved {
+.quadrule {
   flex: 1;
   min-height: 0;
   display: flex;
@@ -1125,28 +1125,28 @@ body:has(.glass[style]) .plain {
   padding: 20px 24px;
 }
 
-.approved > * {
+.quadrule > * {
   flex: none;
 }
 
-.approved p {
+.quadrule p {
   max-width: 60ch;
   text-wrap: pretty;
 }
 
-.approved-desk {
+.quadrule-desk {
   display: flex;
   gap: 32px;
 }
 
-.approved-draw {
+.quadrule-draw {
   flex: none;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.approved-board {
+.quadrule-board {
   display: grid;
   grid-template-columns: repeat(4, 50px);
   grid-auto-rows: 50px;
@@ -1155,39 +1155,39 @@ body:has(.glass[style]) .plain {
   touch-action: none;
 }
 
-.approved-board button {
+.quadrule-board button {
   box-shadow: inset -1px -1px 0 #cccccc;
   touch-action: none;
 }
 
-.approved-board button[aria-pressed="true"] {
+.quadrule-board button[aria-pressed="true"] {
   background: var(--ink);
 }
 
-.approved-board button:focus-visible {
+.quadrule-board button:focus-visible {
   z-index: 1;
   outline-offset: -6px;
 }
 
-.approved-board button[aria-pressed="true"]:focus-visible {
+.quadrule-board button[aria-pressed="true"]:focus-visible {
   outline-color: var(--paper);
 }
 
-.approved-act {
+.quadrule-act {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 10px 14px;
 }
 
-.approved-verdict {
+.quadrule-verdict {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
   height: 38px;
 }
 
-.approved-stamp {
+.quadrule-stamp {
   padding: 2px 12px;
   border: 3px solid var(--ink);
   font-size: 22px;
@@ -1203,7 +1203,7 @@ body:has(.glass[style]) .plain {
   }
 }
 
-.approved-shelves {
+.quadrule-shelves {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -1211,23 +1211,23 @@ body:has(.glass[style]) .plain {
   gap: 18px;
 }
 
-.approved-shelf {
+.quadrule-shelf {
   flex: 1;
   min-width: 0;
 }
 
-.approved-shelf ul {
+.quadrule-shelf ul {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
 }
 
-.approved-shelf button {
+.quadrule-shelf button {
   display: block;
 }
 
-.approved-tile {
+.quadrule-tile {
   display: block;
   width: 48px;
   height: 48px;
@@ -1235,63 +1235,63 @@ body:has(.glass[style]) .plain {
   background: var(--paper);
 }
 
-.approved-shelves-small {
+.quadrule-shelves-small {
   flex-direction: row;
   gap: 24px;
 }
 
-.approved-shelves-small .approved-tile {
+.quadrule-shelves-small .quadrule-tile {
   width: 40px;
   height: 40px;
 }
 
-.approved-exam {
+.quadrule-exam {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
 }
 
-.approved-exam li {
+.quadrule-exam li {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.approved-exam .approved-tile {
+.quadrule-exam .quadrule-tile {
   width: 76px;
   height: 76px;
 }
 
-.approved-stamps {
+.quadrule-stamps {
   display: grid;
   border: var(--line);
 }
 
-.approved-stamps button {
+.quadrule-stamps button {
   padding: 5px 10px;
   text-align: left;
 }
 
-.approved-stamps button + button {
+.quadrule-stamps button + button {
   border-top: var(--line);
 }
 
-.approved-stamps button:is([aria-pressed="true"], :active) {
+.quadrule-stamps button:is([aria-pressed="true"], :active) {
   background: var(--accent);
   color: var(--on-accent);
 }
 
-.approved-stamps button:focus-visible {
+.quadrule-stamps button:focus-visible {
   z-index: 1;
 }
 
-.approved-answer {
+.quadrule-answer {
   margin-top: 6px;
   font-size: 22px;
   line-height: 1.3;
 }
 
-.approved-steps {
+.quadrule-steps {
   display: grid;
   gap: 10px;
   max-width: 60ch;
@@ -1299,37 +1299,37 @@ body:has(.glass[style]) .plain {
   text-wrap: pretty;
 }
 
-.approved-sample {
+.quadrule-sample {
   display: flex;
   gap: 32px;
   margin-top: 10px;
 }
 
-.approved-sample li {
+.quadrule-sample li {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.approved-sample .approved-tile {
+.quadrule-sample .quadrule-tile {
   width: 76px;
   height: 76px;
 }
 
-.approved-how {
+.quadrule-how {
   margin-left: auto;
 }
 
-.approved-standing {
+.quadrule-standing {
   display: flex;
   gap: 32px;
 }
 
-.approved-standing dd {
+.quadrule-standing dd {
   font-size: 22px;
 }
 
-.approved-foot {
+.quadrule-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1450,64 +1450,64 @@ body:has(.glass[style]) .plain {
     grid-auto-rows: 34px;
   }
 
-  .approved {
+  .quadrule {
     padding: 16px;
     gap: 16px;
   }
 
-  .approved-desk {
+  .quadrule-desk {
     flex-direction: column;
     gap: 18px;
   }
 
-  .approved-draw {
+  .quadrule-draw {
     flex-direction: row;
     align-items: flex-end;
   }
 
-  .approved-act {
+  .quadrule-act {
     flex: 1;
     grid-template-columns: 1fr;
     justify-items: start;
   }
 
-  .approved-stamp {
+  .quadrule-stamp {
     padding-inline: 8px;
     font-size: 16.5px;
   }
 
-  .approved-shelves {
+  .quadrule-shelves {
     flex-flow: row wrap;
     gap: 16px;
   }
 
-  .approved-shelves > p {
+  .quadrule-shelves > p {
     flex-basis: 100%;
   }
 
-  .approved-how {
+  .quadrule-how {
     margin-left: 0;
   }
 
-  .approved-foot > p {
+  .quadrule-foot > p {
     order: 1;
   }
 
-  .approved-exam {
+  .quadrule-exam {
     grid-template-columns: 1fr 1fr;
     gap: 16px 12px;
   }
 
-  .approved-exam li {
+  .quadrule-exam li {
     gap: 8px;
   }
 
-  .approved-exam .approved-tile {
+  .quadrule-exam .quadrule-tile {
     width: 72px;
     height: 72px;
   }
 
-  .approved-stamps button {
+  .quadrule-stamps button {
     padding: 9px 8px;
   }
 }
@@ -1516,7 +1516,7 @@ body:has(.glass[style]) .plain {
   .boot-cell,
   .sleep-across,
   .sleep-down,
-  .approved-stamp {
+  .quadrule-stamp {
     animation: none;
   }
 }

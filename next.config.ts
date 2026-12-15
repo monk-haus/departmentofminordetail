@@ -4,7 +4,7 @@ const shared: NextConfig = { images: { unoptimized: true } };
 
 const local: NextConfig = {
   ...shared,
-  rewrites: async () => [{ source: "/api/approved", destination: "http://localhost:8787/api/approved" }],
+  rewrites: async () => [{ source: "/api/quadrule", destination: "http://localhost:8787/api/quadrule" }],
 };
 
 const published: NextConfig = { ...shared, output: "export" };

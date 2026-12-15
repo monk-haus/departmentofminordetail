@@ -24,7 +24,7 @@ export const things: Thing[] = [
   },
   { id: "contact", low: [2.01, 0, -1.16], high: [3.81, 0.03, 0.29] },
   {
-    id: "approved",
+    id: "quadrule",
     low: [2.35, 0, 1.52],
     high: [3.8, 0.17, 2.76],
     parts: [

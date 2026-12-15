@@ -9,10 +9,11 @@
     "prebuild": "npm run sync",
     "build": "next build",
     "lint": "eslint",
-    "approved:make": "python3 approved/private/make.py",
-    "approved:fill": "wrangler kv bulk put approved/private/puzzles.json --config approved/wrangler.jsonc --binding STORE --local --persist-to .wrangler/state",
-    "approved:dev": "wrangler dev --config approved/wrangler.jsonc --port 8787 --persist-to .wrangler/state --var ANY_DAY:yes",
-    "approved:publish": "wrangler kv bulk put approved/private/puzzles.json --config approved/wrangler.jsonc --binding STORE --remote && wrangler deploy --config approved/wrangler.jsonc"
+    "quadrule:make": "python3 quadrule/private/make.py",
+    "quadrule:fill": "wrangler kv bulk put quadrule/private/puzzles.json --config quadrule/wrangler.jsonc --binding STORE --local --persist-to .wrangler/state",
+    "quadrule:dev": "wrangler dev --config quadrule/wrangler.jsonc --port 8787 --persist-to .wrangler/state --var ANY_DAY:yes",
+    "quadrule:upload": "wrangler kv bulk put quadrule/private/puzzles.json --config quadrule/wrangler.jsonc --binding STORE --remote",
+    "quadrule:publish": "wrangler deploy --config quadrule/wrangler.jsonc"
   },
   "dependencies": {
     "next": "16.4.6",

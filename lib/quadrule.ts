@@ -22,7 +22,7 @@ export const steps = [
 
 export const sample = { rule: "The top left square is empty.", approved: 40_800, rejected: 40_801 };
 
-const address = "/api/approved";
+const address = "/api/quadrule";
 const progressKey = "minor-detail-approved";
 const standingKey = "minor-detail-approved-record";
 const howKey = "minor-detail-approved-how";
@@ -167,5 +167,5 @@ export const effortIn = (progress: Progress) => effort(progress, " and ");
 
 export const shareText = (number: number, progress: Progress) => {
   const marks = progress.stamps.map((stamp, index) => (stamp === progress.result?.answers[index] ? "⬛" : "⬜")).join("");
-  return `Approved ${number}\n${marks} ${countRight(progress)} of ${progress.stamps.length}, ${effort(progress, ", ")}\n${window.location.origin}/approved`;
+  return `Quadrule ${number}\n${marks} ${countRight(progress)} of ${progress.stamps.length}, ${effort(progress, ", ")}\n${window.location.origin}/quadrule`;
 };

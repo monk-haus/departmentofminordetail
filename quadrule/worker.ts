@@ -2,6 +2,7 @@ type Store = { get: (key: string, options: { type: "json"; cacheTtl: number }) =
 type Env = { STORE: Store; ANY_DAY?: string };
 type Puzzle = { rule: string; exam: number[]; clues: number[]; table: string };
 
+const addresses = ["/api/quadrule", "/api/approved"];
 const firstDay = Date.UTC(2026, 11, 14);
 const count = 371;
 const edition = 2;
@@ -45,7 +46,7 @@ const readBody = async (request: Request): Promise<Record<string, unknown>> => {
 const worker = {
   async fetch(request: Request, env: Env) {
     const { pathname, searchParams } = new URL(request.url);
-    if (pathname !== "/api/approved") return refuse("missing", 404);
+    if (!addresses.includes(pathname)) return refuse("missing", 404);
     if (request.method !== "GET" && request.method !== "POST") return refuse("method", 405);
 
     const body = request.method === "POST" ? await readBody(request) : Object.fromEntries(searchParams);

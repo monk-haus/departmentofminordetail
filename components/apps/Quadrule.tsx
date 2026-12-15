@@ -33,7 +33,7 @@ import {
   type Puzzle,
   type Stamp,
   type Verdict,
-} from "@/lib/approved";
+} from "@/lib/quadrule";
 import { isCompact } from "@/lib/media";
 import { play } from "@/lib/sound";
 
@@ -49,7 +49,7 @@ const verdictName = (approved: boolean) => (approved ? "Approved" : "Rejected");
 function Tile({ pattern }: { pattern: number }) {
   const filled = squares.filter(({ index }) => isFilled(pattern, index));
   return (
-    <svg className="approved-tile" viewBox="0 0 40 40" shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="quadrule-tile" viewBox="0 0 40 40" shapeRendering="crispEdges" aria-hidden="true">
       <path d="M10 0v40M20 0v40M30 0v40M0 10h40M0 20h40M0 30h40" stroke="#ccc" fill="none" />
       <path d={filled.map(({ row, column }) => `M${column * 10} ${row * 10}h10v10h-10z`).join("")} />
     </svg>
@@ -74,7 +74,7 @@ function Board({ pattern, onChange }: { pattern: number; onChange: (pattern: num
   };
 
   return (
-    <div className="approved-board" role="group" aria-label="Your pattern">
+    <div className="quadrule-board" role="group" aria-label="Your pattern">
       {squares.map(({ index, row, column }) => (
         <button
           key={index}
@@ -97,7 +97,7 @@ function Board({ pattern, onChange }: { pattern: number; onChange: (pattern: num
 function Shelf({ approved, known, onPick }: { approved: boolean; known: Verdict[]; onPick?: (pattern: number) => void }) {
   const name = verdictName(approved);
   return (
-    <section className="approved-shelf">
+    <section className="quadrule-shelf">
       <h3>{name}</h3>
       <ul>
         {known
@@ -122,15 +122,15 @@ function Shelf({ approved, known, onPick }: { approved: boolean; known: Verdict[
 
 function HowTo({ onStart }: { onStart: () => void }) {
   return (
-    <div className="approved scroll">
-      <ol className="approved-steps">
+    <div className="quadrule scroll">
+      <ol className="quadrule-steps">
         {steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
       <section>
         <h3>For example, if the rule was: {sample.rule}</h3>
-        <ul className="approved-sample">
+        <ul className="quadrule-sample">
           {[sample.approved, sample.rejected].map((pattern) => (
             <li key={pattern}>
               <div role="img" aria-label={describe(pattern)}>
@@ -141,7 +141,7 @@ function HowTo({ onStart }: { onStart: () => void }) {
           ))}
         </ul>
       </section>
-      <div className="approved-foot">
+      <div className="quadrule-foot">
         <button type="button" className="button button-main" onClick={onStart}>
           Play
         </button>
@@ -185,14 +185,14 @@ function Outcome({ number, progress, onToday }: { number: number; progress: Prog
   };
 
   return (
-    <div className="approved scroll">
-      <div className="approved-rule" aria-live="polite">
+    <div className="quadrule scroll">
+      <div className="quadrule-rule" aria-live="polite">
         <p>
           {right} of {exam.length} right, {effortIn(progress)} used. The rule was:
         </p>
-        <p className="approved-answer">{result?.rule}</p>
+        <p className="quadrule-answer">{result?.rule}</p>
       </div>
-      <ul className="approved-exam">
+      <ul className="quadrule-exam">
         {exam.map((pattern, index) => (
           <li key={pattern}>
             <div role="img" aria-label={describe(pattern)}>
@@ -205,7 +205,7 @@ function Outcome({ number, progress, onToday }: { number: number; progress: Prog
           </li>
         ))}
       </ul>
-      <dl className="approved-standing">
+      <dl className="quadrule-standing">
         <div>
           <dt>Streak</dt>
           <dd>{standing.streak}</dd>
@@ -219,7 +219,7 @@ function Outcome({ number, progress, onToday }: { number: number; progress: Prog
           <dd>{standing.played}</dd>
         </div>
       </dl>
-      <div className="approved-foot">
+      <div className="quadrule-foot">
         <button type="button" className="button button-main" onClick={share}>
           {copied ? "Copied" : "Share result"}
         </button>
@@ -309,7 +309,7 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
   }
 
   const howTo = (
-    <button type="button" className="button approved-how" onClick={() => setHelping(true)}>
+    <button type="button" className="button quadrule-how" onClick={() => setHelping(true)}>
       How to play
     </button>
   );
@@ -327,15 +327,15 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
 
   if (stamping) {
     return (
-      <div className="approved scroll">
+      <div className="quadrule scroll">
         <p>Now stamp these six by the same rule. Five right keeps your streak.</p>
-        <ul className="approved-exam">
+        <ul className="quadrule-exam">
           {progress.exam.map((item, index) => (
             <li key={item}>
               <div role="img" aria-label={describe(item)}>
                 <Tile pattern={item} />
               </div>
-              <div className="approved-stamps" role="group" aria-label={`Pattern ${index + 1}`}>
+              <div className="quadrule-stamps" role="group" aria-label={`Pattern ${index + 1}`}>
                 <button type="button" disabled={busy} aria-pressed={progress.stamps[index] === true} onClick={() => stamp(index, true)}>
                   Approve
                 </button>
@@ -347,13 +347,13 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
           ))}
         </ul>
         {note}
-        <div className="approved-foot">
+        <div className="quadrule-foot">
           <button type="button" className="button button-main" disabled={busy || progress.stamps.includes(null)} onClick={finish}>
             Hand them in
           </button>
           {howTo}
         </div>
-        <div className="approved-shelves approved-shelves-small">
+        <div className="quadrule-shelves quadrule-shelves-small">
           <Shelf approved known={known} />
           <Shelf approved={false} known={known} />
         </div>
@@ -362,15 +362,15 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
   }
 
   return (
-    <div className="approved scroll">
+    <div className="quadrule scroll">
       <p>One secret rule decides which patterns get approved. Fill in some squares, test your pattern and work out the rule.</p>
-      <div className="approved-desk">
-        <div className="approved-draw">
+      <div className="quadrule-desk">
+        <div className="quadrule-draw">
           <Board pattern={pattern} onChange={setPattern} />
-          <div className="approved-act">
-            <p className="approved-verdict" aria-live="polite">
+          <div className="quadrule-act">
+            <p className="quadrule-verdict" aria-live="polite">
               {verdict ? (
-                <span key={pattern} className="approved-stamp">
+                <span key={pattern} className="quadrule-stamp">
                   {verdictName(verdict.approved)}
                 </span>
               ) : (
@@ -387,14 +387,14 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
             <p>{clues < clueLimit ? `Costs ${testsIn(clueCost)}` : "No clues left"}</p>
           </div>
         </div>
-        <div className="approved-shelves">
+        <div className="quadrule-shelves">
           <p>Tested patterns go here. Pick one to put it back on the board.</p>
           <Shelf approved known={known} onPick={setPattern} />
           <Shelf approved={false} known={known} onPick={setPattern} />
         </div>
       </div>
       {note}
-      <div className="approved-foot">
+      <div className="quadrule-foot">
         <button type="button" className={left === 0 ? "button button-main" : "button"} disabled={busy} onClick={begin}>
           I know the rule
         </button>
@@ -410,9 +410,9 @@ function Day({ day, onToday }: { day: string; onToday: () => void }) {
   if ("answer" in reply) return <Round day={day} puzzle={reply.answer} onToday={onToday} />;
 
   return (
-    <div className="approved">
+    <div className="quadrule">
       <p role="alert">Today&apos;s rule didn&apos;t load. Check your connection and try again.</p>
-      <div className="approved-foot">
+      <div className="quadrule-foot">
         <button
           type="button"
           className="button button-main"
@@ -428,12 +428,12 @@ function Day({ day, onToday }: { day: string; onToday: () => void }) {
   );
 }
 
-export function Approved() {
+export function Quadrule() {
   const [visit, setVisit] = useState(() => ({ day: today(), count: 0 }));
   const startToday = () => setVisit({ day: today(), count: visit.count + 1 });
 
   return (
-    <Suspense fallback={<p className="approved">Fetching today&apos;s rule</p>}>
+    <Suspense fallback={<p className="quadrule">Fetching today&apos;s rule</p>}>
       <Day key={visit.count} day={visit.day} onToday={startToday} />
     </Suspense>
   );
