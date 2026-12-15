@@ -1,11 +1,11 @@
 type Store = { get: (key: string, options: { type: "json"; cacheTtl: number }) => Promise<unknown> };
 type Env = { STORE: Store; ANY_DAY?: string };
-type Puzzle = { rule: string; exam: number[]; clues: number[]; table: string };
+type Puzzle = { rule: string; start: [number, boolean][]; exam: number[]; clues: number[]; table: string };
 
 const addresses = ["/api/quadrule", "/api/approved"];
 const firstDay = Date.UTC(2026, 11, 14);
 const count = 371;
-const edition = 2;
+const edition = 3;
 const dayLength = 86_400_000;
 const hour = 3_600_000;
 const longestBody = 200;
@@ -58,7 +58,7 @@ const worker = {
 
     if (request.method === "GET") {
       if (body.exam) return reply({ exam: puzzle.exam });
-      return reply({ number: day + 1 });
+      return reply({ number: day + 1, start: puzzle.start.map(([pattern, approved]) => ({ pattern, approved })) });
     }
     if (body.clue === 0 || body.clue === 1) return reply({ pattern: puzzle.clues[body.clue] });
     if (isPattern(body.pattern)) return reply({ approved: isApproved(puzzle, body.pattern) });

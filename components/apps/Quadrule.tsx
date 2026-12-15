@@ -236,7 +236,7 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
 
-  const known = progress.tests;
+  const known = [...puzzle.start, ...progress.tests.filter(({ pattern }) => !puzzle.start.some((example) => example.pattern === pattern))];
   const verdict = known.find((item) => item.pattern === pattern);
   const left = testsLeft(progress);
   const clues = cluesTaken(progress);
@@ -388,7 +388,7 @@ function Round({ day, puzzle, onToday }: { day: string; puzzle: Puzzle; onToday:
           </div>
         </div>
         <div className="quadrule-shelves">
-          <p>Tested patterns go here. Pick one to put it back on the board.</p>
+          <p>The first two on each shelf are our examples. Pick any pattern to put it on the board.</p>
           <Shelf approved known={known} onPick={setPattern} />
           <Shelf approved={false} known={known} onPick={setPattern} />
         </div>

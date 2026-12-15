@@ -20,7 +20,7 @@ const apps: Record<IconName | "missing", { title: string; w: number; h: number; 
   services: { title: "What we do", w: 520, h: 440, Body: Services },
   contact: { title: "Contact", w: 540, h: 640, Body: Contact },
   pattern: { title: "Pattern", w: 500, h: 470, Body: PatternEditor },
-  quadrule: { title: "Quadrule", w: 640, h: 570, Body: Quadrule },
+  quadrule: { title: "Quadrule", w: 640, h: 600, Body: Quadrule },
   missing: { title: "Page not found", w: 460, h: 320, Body: Missing },
   trash: { title: "Trash", w: 420, h: 330, Body: Trash },
 };

@@ -1,5 +1,5 @@
 export type Verdict = { pattern: number; approved: boolean; clue?: true };
-export type Puzzle = { number: number };
+export type Puzzle = { number: number; start: Verdict[] };
 export type Stamp = boolean | null;
 export type Result = { answers: boolean[]; rule: string };
 export type Progress = { day: string; tests: Verdict[]; exam: number[]; stamps: Stamp[]; result: Result | null };
@@ -14,8 +14,9 @@ export const passMark = 5;
 
 export const steps = [
   "One secret rule decides which patterns get approved. It could be about rows, corners, how many squares are filled or how they are arranged.",
-  "Fill in some squares and test your pattern. It comes back approved or rejected. You have twelve tests.",
-  "If you get stuck, a clue shows you an approved pattern and costs three tests. You can have two a day.",
+  "You start with two approved and two rejected patterns to compare.",
+  "Fill in some squares and test your own pattern. It comes back approved or rejected. You have twelve tests.",
+  "If you get stuck, a clue shows you another approved pattern and costs three tests. You can have two a day.",
   "When you think you know the rule, stamp six patterns of ours. Get five right to keep your streak.",
   "There is a new rule every day, easiest on Monday and hardest on Sunday.",
 ];
