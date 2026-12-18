@@ -918,11 +918,6 @@ body:has(.glass[style]) .plain {
   height: 100%;
   object-fit: cover;
   object-position: top;
-  visibility: hidden;
-}
-
-.picture:focus-visible .dithered img {
-  visibility: visible;
 }
 
 .list li + li {
@@ -1337,10 +1332,6 @@ body:has(.glass[style]) .plain {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .picture:hover .dithered img {
-    visibility: visible;
-  }
-
   .picture:hover .picture-name,
   .icon:hover .icon-label,
   .list-row:hover,
@@ -1403,8 +1394,18 @@ body:has(.glass[style]) .plain {
 
   .window[data-app="readme"] {
     inset: 46px 12px auto !important;
-    height: min(380px, 100dvh - 290px) !important;
+    height: auto !important;
+    max-height: calc(100dvh - 120px);
     border-width: 2px;
+    box-shadow: 0 0 0 2px var(--paper), 6px 6px 0 var(--ink);
+  }
+
+  .window[data-app="readme"] .readme {
+    gap: 18px;
+  }
+
+  .window[data-app="readme"] .lead {
+    margin-top: 0;
   }
 
   .title-bar {

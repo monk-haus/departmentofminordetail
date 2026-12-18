@@ -37,7 +37,8 @@ const fit = (id: string, count: number): Frame => {
 const homeWindows = (): Win[] => {
   const { w, h } = area();
   const readme = { id: "readme", restore: null, z: 2 };
-  if (isCompact() || w < 1080) return [{ ...readme, frame: fit("readme", 0) }];
+  if (isCompact()) return [{ id: "work", restore: null, z: 1, frame: fit("work", 0) }, { ...readme, frame: fit("readme", 0) }];
+  if (w < 1080) return [{ ...readme, frame: fit("readme", 0) }];
   const usable = w - iconColumn;
   const width = Math.min(Math.round(usable * 0.56), 860);
   const left = Math.round((usable - Math.min(usable - 48, 1180)) / 2);
