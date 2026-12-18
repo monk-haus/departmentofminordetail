@@ -40,7 +40,7 @@ const homeWindows = (): Win[] => {
   if (isCompact()) return [{ id: "work", restore: null, z: 1, frame: fit("work", 0) }, { ...readme, frame: fit("readme", 0) }];
   if (w < 1080) return [{ ...readme, frame: fit("readme", 0) }];
   const usable = w - iconColumn;
-  const width = Math.min(Math.round(usable * 0.56), 860);
+  const width = Math.min(Math.round(usable * 0.62), 960);
   const left = Math.round((usable - Math.min(usable - 48, 1180)) / 2);
   const right = usable - left;
   const top = menuHeight + Math.round((h - menuHeight) * 0.05);
@@ -53,7 +53,7 @@ const homeWindows = (): Win[] => {
     },
     {
       ...readme,
-      frame: { x: left, y: Math.round(h * 0.4), w: right - width - left + 14, h: Math.min(390, Math.round(h * 0.52)) },
+      frame: { x: left, y: Math.round(h * 0.42), w: right - width - left + 14, h: Math.min(300, Math.round(h * 0.42)) },
     },
   ];
 };

@@ -865,8 +865,8 @@ body:has(.glass[style]) .plain {
   overflow-y: auto;
 }
 
-.readme .lead {
-  margin-top: auto;
+.readme {
+  justify-content: center;
 }
 
 .pictures {
@@ -911,7 +911,11 @@ body:has(.glass[style]) .plain {
   image-rendering: pixelated;
 }
 
-.dithered img {
+.cover {
+  display: block;
+}
+
+.dithered :is(img, video) {
   position: absolute;
   inset: 0;
   width: 100%;

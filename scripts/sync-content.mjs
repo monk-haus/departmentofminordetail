@@ -49,7 +49,7 @@ const queue = (url, file) => {
   return `/cms/${file}`;
 };
 
-const steps = [800, 1600, 2400];
+const steps = [480, 800, 1600, 2400];
 
 const image = (value, width) => {
   const asset = value?.asset;

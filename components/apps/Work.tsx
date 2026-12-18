@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { projects } from "@/app/content";
+import { projects, type Project } from "@/app/content";
+import { prefersStill } from "@/lib/media";
 import { projectId } from "@/lib/routes";
 import { Dithered } from "../Dithered";
 import { OpenLink } from "../OpenLink";
@@ -19,7 +20,7 @@ export function Work() {
           {projects.map((project) => (
             <li key={project.slug}>
               <OpenLink id={projectId(project.slug)} className="picture">
-                <Dithered picture={project.cover} width={192} height={120} />
+                <Cover project={project} />
                 <span className="picture-name">{project.name}</span>
               </OpenLink>
             </li>
@@ -39,6 +40,18 @@ export function Work() {
         </ul>
       )}
     </div>
+  );
+}
+
+function Cover({ project }: { project: Project }) {
+  const [moving, setMoving] = useState(false);
+  const wake = (event: React.PointerEvent) => event.pointerType === "mouse" && !prefersStill() && setMoving(true);
+  return (
+    <span className="cover" onPointerEnter={wake} onPointerLeave={() => setMoving(false)}>
+      <Dithered picture={project.cover} width={192} height={120} sizes="(max-width: 759px) 45vw, 300px">
+        {moving && <video src={project.screen.src} muted loop playsInline autoPlay preload="auto" aria-hidden="true" />}
+      </Dithered>
+    </span>
   );
 }
 
