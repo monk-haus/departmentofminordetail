@@ -1,14 +1,30 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { prefersStill } from "@/lib/media";
 import { Clock } from "./Clock";
 import { SoundSwitch } from "./SoundSwitch";
 
 export type MenuItem = { label: string; hint?: string; disabled?: boolean; rule?: boolean; run: () => void };
 export type Menu = { label: string; mark?: boolean; items: MenuItem[] };
 
+const blinkTime = 210;
+
 export function MenuBar({ menus, onEmail }: { menus: Menu[]; onEmail: (from: Element) => void }) {
   const [shown, setShown] = useState<number | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+
+  const choose = (item: MenuItem) => {
+    if (chosen) return;
+    const finish = () => {
+      setChosen(null);
+      setShown(null);
+      item.run();
+    };
+    if (prefersStill()) return finish();
+    setChosen(item.label);
+    setTimeout(finish, blinkTime);
+  };
   const bar = useRef<HTMLDivElement>(null);
 
   const titles = () => [...(bar.current?.querySelectorAll<HTMLButtonElement>(".menu-title") ?? [])];
@@ -71,10 +87,8 @@ export function MenuBar({ menus, onEmail }: { menus: Menu[]; onEmail: (from: Ele
                     role="menuitem"
                     className={item.rule ? "menu-item menu-item-rule" : "menu-item"}
                     disabled={item.disabled}
-                    onClick={() => {
-                      setShown(null);
-                      item.run();
-                    }}
+                    data-chosen={chosen === item.label ? "" : undefined}
+                    onClick={() => choose(item)}
                   >
                     <span>{item.label}</span>
                     {item.hint && <span>{item.hint}</span>}

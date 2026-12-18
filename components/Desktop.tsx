@@ -97,16 +97,16 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
     if (change(action)) showAddress(frontOf(latest.current)?.id ?? "readme", action.type === "open" && !known);
   };
 
-  const trace = async (from: Frame | null, to: Frame | null) => {
+  const trace = async (from: Frame | null, to: Frame | null, leaving = false) => {
     if (!trail.current || !from || !to || prefersStill() || isCompact()) return;
-    await traceOutline(trail.current, from, to);
+    await traceOutline(trail.current, from, to, leaving ? "leaving" : "arriving");
   };
 
   const close = (win: Win) => {
     const home = iconFor(win.id);
     play("close");
     dispatch({ type: "close", id: win.id });
-    trace(win.frame, home);
+    trace(win.frame, home, true);
   };
 
   const closeFront = () => {
@@ -118,7 +118,7 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
     const closing = latest.current;
     play("close");
     dispatch({ type: "closeAll" });
-    closing.forEach((win) => trace(win.frame, iconFor(win.id)));
+    closing.forEach((win) => trace(win.frame, iconFor(win.id), true));
   };
 
   const zoom = async (id: string) => {

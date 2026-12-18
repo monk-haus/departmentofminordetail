@@ -5,6 +5,7 @@
   --on-accent: #ffffff;
   --quiet: #666666;
   --line: 2px solid var(--ink);
+  --checker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E");
   --grey: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h2v2H0z'/%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E");
   --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1z'/%3E%3C/svg%3E");
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='32' viewBox='0 0 11 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H7v1h1v2h1v2H6v-1H5v-2H4v1H3v1H2v1H0z'/%3E%3Cpath d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v2h1v2h1v1H6v-1H5v-2H4v-1H3v1H2v1H1z'/%3E%3C/svg%3E") 1 1, default;
@@ -535,6 +536,31 @@ body:has(.glass[style]) .plain {
   color: var(--on-accent);
 }
 
+.menu-item[data-chosen] {
+  animation: menu-blink 210ms both;
+}
+
+@keyframes menu-blink {
+  0%,
+  50% {
+    background: var(--accent);
+    color: var(--on-accent);
+    animation-timing-function: steps(1, end);
+  }
+
+  25%,
+  75% {
+    background: var(--paper);
+    color: var(--ink);
+    animation-timing-function: steps(1, end);
+  }
+
+  100% {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
 .menu-email {
   margin-left: auto;
 }
@@ -705,6 +731,17 @@ body:has(.glass[style]) .plain {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  animation: paint-in 150ms steps(5, end) backwards;
+}
+
+@keyframes paint-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
 }
 
 .grip {
@@ -922,6 +959,22 @@ body:has(.glass[style]) .plain {
   height: 100%;
   object-fit: cover;
   object-position: top;
+}
+
+.dithered video {
+  animation: dither-in 160ms both;
+}
+
+@keyframes dither-in {
+  0%,
+  99% {
+    mask: var(--checker) 0 0 / 4px 4px;
+    animation-timing-function: steps(1, end);
+  }
+
+  100% {
+    mask: none;
+  }
 }
 
 .list li + li {
@@ -1518,6 +1571,8 @@ body:has(.glass[style]) .plain {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .window-body,
+  .dithered video,
   .boot-cell,
   .sleep-across,
   .sleep-down,
