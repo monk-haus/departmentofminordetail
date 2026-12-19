@@ -11,7 +11,10 @@ import { Studio } from "./Studio";
 import { Trash } from "./Trash";
 import { Work } from "./Work";
 
-export const appIcons: IconName[] = ["work", "readme", "studio", "services", "contact", "pattern", "quadrule", "trash"];
+export const iconGroups: { name: string; icons: IconName[] }[] = [
+  { name: "main", icons: ["work", "readme", "studio", "services", "contact"] },
+  { name: "extras", icons: ["pattern", "quadrule", "trash"] },
+];
 
 const apps: Record<IconName | "missing", { title: string; w: number; h: number; Body: React.ComponentType }> = {
   readme: { title: "Read me", w: 520, h: 430, Body: ReadMe },

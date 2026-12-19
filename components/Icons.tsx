@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { loadSpots, type Spot, type Spots } from "@/lib/spots";
 import { menuHeight } from "@/lib/windows";
-import { appIcons, appTitle } from "./apps";
+import { appTitle, iconGroups } from "./apps";
 import { OpenLink } from "./OpenLink";
 import { PixelIcon } from "./PixelIcon";
 
@@ -111,22 +111,26 @@ export function Icons({ spots, onMove }: Props) {
 
   return (
     <nav ref={list} className="icons" aria-label="Desktop items">
-      {appIcons.map((icon) => (
-        <div
-          key={icon}
-          data-id={icon}
-          className="icon-spot"
-          style={{ translate: translate(spotOf(icon)) }}
-          onPointerDown={(event) => start(event, icon)}
-          onPointerMove={move}
-          onPointerUp={end}
-          onPointerCancel={cancel}
-          onClickCapture={ignoreAfterDrag}
-        >
-          <OpenLink id={icon} className="icon">
-            <PixelIcon name={icon} />
-            <span className="icon-label">{appTitle(icon)}</span>
-          </OpenLink>
+      {iconGroups.map((group) => (
+        <div key={group.name} className="icon-group" data-group={group.name}>
+          {group.icons.map((icon) => (
+            <div
+              key={icon}
+              data-id={icon}
+              className="icon-spot"
+              style={{ translate: translate(spotOf(icon)) }}
+              onPointerDown={(event) => start(event, icon)}
+              onPointerMove={move}
+              onPointerUp={end}
+              onPointerCancel={cancel}
+              onClickCapture={ignoreAfterDrag}
+            >
+              <OpenLink id={icon} className="icon">
+                <PixelIcon name={icon} />
+                <span className="icon-label">{appTitle(icon)}</span>
+              </OpenLink>
+            </div>
+          ))}
         </div>
       ))}
     </nav>
