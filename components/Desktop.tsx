@@ -182,31 +182,32 @@ export function Desktop({ start, remote, onRestart, onSleep, onShutDown, asleep 
       label: settings.title,
       mark: true,
       items: [
-        { label: "About the studio", run: () => open("studio") },
-        { label: "What we do", run: () => open("services") },
-        ...(settings.instagram ? [{ label: "Instagram", run: () => void window.open(settings.instagram ?? "", "_blank", "noopener") }] : []),
-        { label: "Quadrule", hint: "Daily", rule: true, run: () => open("quadrule") },
+        { label: "About this site", run: () => open("readme") },
         { label: "Desktop pattern", run: () => open("pattern") },
-      ],
-    },
-    {
-      label: "File",
-      items: [
-        { label: "Contact", run: () => open("contact") },
-        { label: "Open work", run: () => open("work") },
-        { label: "Close window", hint: "Esc", rule: true, disabled: !front, run: closeFront },
-        { label: "Close all", disabled: !front, run: closeAll },
+        { label: "Quadrule", hint: "Daily", run: () => open("quadrule") },
       ],
     },
     {
       label: "Work",
-      items: projects.map((project) => ({ label: project.name, run: () => open(projectId(project.slug)) })),
+      items: [
+        { label: "All work", run: () => open("work") },
+        ...projects.map((project, index) => ({ label: project.name, rule: index === 0, run: () => open(projectId(project.slug)) })),
+      ],
+    },
+    {
+      label: "Studio",
+      items: [
+        { label: "About", run: () => open("studio") },
+        { label: "What we do", run: () => open("services") },
+        ...(settings.instagram ? [{ label: "Instagram", run: () => void window.open(settings.instagram ?? "", "_blank", "noopener") }] : []),
+      ],
     },
     {
       label: "Special",
       items: [
         { label: "Tidy windows", disabled: !front || isCompact(), run: tidy },
         { label: "Tidy icons", disabled: Object.keys(spots).length === 0, run: () => placeIcons(() => ({})) },
+        { label: "Close all", disabled: !front, run: closeAll },
         { label: "Sleep", rule: true, run: onSleep },
         { label: "Restart", run: onRestart },
         { label: "Shut down", run: onShutDown },
